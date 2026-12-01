@@ -398,6 +398,7 @@ function gui.PFMActorEditor:OnInitialize()
 		:AddStyleClass("editor__tree")
 
 	local treeScrollContainer = gui.create("WIScrollContainer", self.m_contents)
+		:AddStyleClass("editor__scene-graph")
 	self.m_treeScrollContainer = treeScrollContainer
 
 	local resizer = gui.create("resizer", self.m_contents)
@@ -406,6 +407,7 @@ function gui.PFMActorEditor:OnInitialize()
 	local dataVBox
 	local scrollContainer =
 		gui.create("WIScrollContainer", self.m_contents)
+		:AddStyleClass("editor__properties")
 	-- TODO: Use style?
 	scrollContainer:AddCallback("OnSizeChanged", function(el)
 		if self:IsValid() and util.is_valid(dataVBox) then

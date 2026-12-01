@@ -25,6 +25,8 @@ function gui.CollapsibleGroupTitleBar:OnInitialize()
 	self.m_button:SetMouseInputEnabled(true)
 	
 	self.m_name = gui.create("WIText", self.m_contents)
+
+	self:AddStyleClass("collapsible-section__title-bar")
 end
 function gui.CollapsibleGroupTitleBar:Collapse()
 	self.m_collapsed = true
