@@ -382,7 +382,18 @@ function gui.WIFilmmaker:UpdateSkin()
 			theme = "pfm_light"
 		end
 	end
-	gui.load_skin(theme)
+	local themeLoaded = gui.load_skin(theme)
+	if(themeLoaded == false) then
+		if(theme ~= "pfm") then
+			self:LogWarn("Failed to load theme '" .. theme .. "'. Falling back to default theme 'pfm'.")
+			theme = "pfm"
+			themeLoaded = gui.load_skin(theme)
+		end
+		if(themeLoaded == false) then
+			self:LogErr("Failed to load default theme 'pfm'! Expect broken interface.")
+		end
+	end
+	self:LogInfo("Changing theme to '" .. theme .. "'...")
 	self:SetSkin(theme)
 
 	-- Give it a second for the theme to be applied before we apply it to

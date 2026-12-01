@@ -919,10 +919,10 @@ function Element:InitializeMenuBar()
 		local pItem, pSubMenu = pContext:AddSubMenu(gui.Loc("pfm_theme"))
 		pItem:SetName("theme")
 		pSubMenu:SetName("theme_menu")
-		local tFiles, tDirs = file.find("lua/gui/skins/*.lua")
+		local tFiles, tDirs = file.find("scripts/ui/skins/*.udm")
 		local themes = {}
 		for _, f in ipairs(tFiles) do
-			f = file.remove_file_extension(f, { "lua" })
+			f = file.remove_file_extension(f, { "udm" })
 			local name = gui.Loc("pfm_theme_" .. f)
 			table.insert(themes, { name, f })
 		end
