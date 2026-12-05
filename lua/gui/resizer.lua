@@ -5,9 +5,6 @@ util.register_class("gui.Resizer", gui.Base)
 
 gui.Resizer.RESIZE_MODE_HORIZONTAL = 0
 gui.Resizer.RESIZE_MODE_VERTICAL = 1
-function gui.Resizer:__init()
-	gui.Base.__init(self)
-end
 function gui.Resizer:OnInitialize()
 	gui.Base.OnInitialize(self)
 	self:SetMouseInputEnabled(true)
@@ -17,6 +14,7 @@ function gui.Resizer:OnInitialize()
 	self.m_dotContainer = gui.create("WIBase", self)
 	self.m_dots = {}
 	for i = 1, 3 do
+		-- TODO: Move this to style
 		local p = gui.create("WIRect", self.m_dotContainer)
 		p:SetColor(Color(154, 154, 154))
 		p:SetSize(2, 2)
@@ -24,76 +22,39 @@ function gui.Resizer:OnInitialize()
 	end
 
 	local parent = self:GetParent()
-	if parent:IsHorizontalBox() then
-		self:SetResizeMode(gui.Resizer.RESIZE_MODE_VERTICAL)
-	else
-		self:SetResizeMode(gui.Resizer.RESIZE_MODE_HORIZONTAL)
-	end
+	self:SetResizeMode(parent:IsHorizontalBox() and gui.Resizer.RESIZE_MODE_VERTICAL or gui.Resizer.RESIZE_MODE_HORIZONTAL)
+	self.m_cbParent = {
+		parent:AddCallback("OnChildAdded", function() self:ApplyPendingFraction() end),
+		parent:AddCallback("OnSizeChanged", function() self:UpdateCrossSize() end),
+	}
+	self:UpdateCrossSize()
 	self:SetFraction(0.5)
-	parent:AddCallback("OnSizeChanged", function(p)
-		if self.m_updating then return end
-		self.m_updateRequired = true
-	end)
-	parent:AddCallback("OnContentsUpdated", function(p)
-		if self.m_updateRequired ~= true then
-			return
-		end
-		self.m_updateRequired = nil
-		self:UpdateResizeElements()
-	end)
-	self:UpdateResizeElements()
 end
-function gui.Resizer:UpdateResizeElements()
+function gui.Resizer:OnRemove()
+	for _, cb in ipairs(self.m_cbParent or {}) do
+		if util.is_valid(cb) then cb:Remove() end
+	end
+	if util.is_valid(self.m_cbMove) then self.m_cbMove:Remove() end
+end
+function gui.Resizer:UpdateCrossSize()
 	local parent = self:GetParent()
-	if not parent:IsType(gui.TYPE_FLEXBOX) then
-		return
-	end
-	-- If we're a parent of a hbox or vbox, we'll assign some default parameters for convenience
-	local mode = self:GetResizeMode()
-	if mode == gui.Resizer.RESIZE_MODE_VERTICAL then
-		self:SetHeight(parent:GetHeight())
-	elseif mode == gui.Resizer.RESIZE_MODE_HORIZONTAL then
-		self:SetWidth(parent:GetWidth())
-	end
+	if self:IsHorizontalResize() then self:SetHeight(parent:GetHeight())
+	else self:SetWidth(parent:GetWidth()) end
+end
 
-	-- We'll assume the resizer should affect the previous and next elements of its parents children
-	local child0
-	local child1
+function gui.Resizer:ResolveElements()
+	local parent = self:GetParent()
+	if util.is_valid(parent) == false then return end
 	local children = self:GetNonBackgroundChildren(parent)
 	for i, child in ipairs(children) do
 		if child == self then
-			child0 = children[i - 1]
-			child1 = children[i + 1]
-			break
+			return children[i - 1], children[i + 1]
 		end
 	end
-	self:SetElements(child0, child1)
-	for _, el in ipairs({child0, child1}) do
-		if util.is_valid(el) then
-			if mode == gui.Resizer.RESIZE_MODE_VERTICAL then
-				if el.SetFixedWidth then el:SetFixedWidth(true) end
-			else
-				if el.SetFixedHeight then el:SetFixedHeight(true) end
-			end
-		end
-	end
-	if util.is_valid(child1) and parent.SetChildFlex then
-		parent:SetChildFlex(child1, 1) -- Last child should always fill remaining space
-	end
-	if util.is_valid(child0) and util.is_valid(child1) then
-		if mode == gui.Resizer.RESIZE_MODE_VERTICAL then
-			local w = child0:GetWidth() + child1:GetWidth()
-			local w0 = math.floor(w * 0.5)
-			child0:SetWidth(w0)
-			child1:SetWidth(w - w0)
-		elseif mode == gui.Resizer.RESIZE_MODE_HORIZONTAL then
-			local h = child0:GetHeight() + child1:GetHeight()
-			local h0 = math.floor(h * 0.5)
-			child0:SetHeight(h0)
-			child1:SetHeight(h - h0)
-		end
-	end
-	self:UpdateFraction()
+end
+
+function gui.Resizer:IsHorizontalResize()
+	return self:GetResizeMode() == gui.Resizer.RESIZE_MODE_VERTICAL
 end
 function gui.Resizer:SetResizeMode(mode)
 	self.m_resizeMode = mode
@@ -132,23 +93,37 @@ end
 function gui.Resizer:GetResizeMode()
 	return self.m_resizeMode
 end
-function gui.Resizer:SetElements(el0, el1)
-	self.m_element0 = el0
-	self.m_element1 = el1
-end
 function gui.Resizer:SetFraction(fraction)
-	fraction = math.clamp(fraction, 0.0, 1.0)
-	self.m_fraction = fraction
-	self:UpdateResizeElements()
+	self.m_pendingFraction = math.clamp(fraction, 0.0, 1.0)
+	self:ApplyPendingFraction()
+end
+function gui.Resizer:ApplyPendingFraction()
+	if self.m_pendingFraction == nil then return end
+	if self:SetRatio(self.m_pendingFraction) then
+		self.m_pendingFraction = nil
+	end
 end
 function gui.Resizer:GetFraction()
-	return self.m_fraction
-end
-function gui.Resizer:GetRangeExtents()
-	if util.is_valid(self.m_element0) == false or util.is_valid(self.m_element1) == false then
-		return 0.0
+	local el0, el1 = self:ResolveElements()
+	if util.is_valid(el0) and util.is_valid(el1) then
+		local parent = self:GetParent()
+		local f0, f1 = parent:GetChildFlex(el0), parent:GetChildFlex(el1)
+		if f0 + f1 > 0 then return f0 / (f0 + f1) end
 	end
-	return self:GetExtent(self.m_element0) + self:GetExtent(self) + self:GetExtent(self.m_element1)
+	return self.m_pendingFraction or 0.5
+end
+function gui.Resizer:SetRatio(ratio)
+	local el0, el1 = self:ResolveElements()
+	if util.is_valid(el0) == false or util.is_valid(el1) == false then
+		return false -- target elements don't exist (yet?)
+	end
+	local parent = self:GetParent()
+	ratio = math.clamp(ratio, 0.0001, 0.9999)
+	local sum = parent:GetChildFlex(el0) + parent:GetChildFlex(el1)
+	if sum <= 0 then sum = 1 end
+	parent:SetChildFlex(el0, sum * ratio)
+	parent:SetChildFlex(el1, sum * (1.0 - ratio))
+	return true
 end
 function gui.Resizer:GetNonBackgroundChildren(el)
 	local children = el:GetChildren()
@@ -160,54 +135,6 @@ function gui.Resizer:GetNonBackgroundChildren(el)
 	end
 	return children
 end
-function gui.Resizer:FindBorderingElements()
-	local before, after
-	local children = self:GetNonBackgroundChildren(self:GetParent())
-	for i, child in ipairs(children) do
-		if child == self.m_element0 then
-			before = children[i - 1]
-		elseif child == self.m_element1 then
-			after = children[i + 1]
-		end
-	end
-	return before, after
-end
-function gui.Resizer:ClampFraction(fraction)
-	local before, after = self:FindBorderingElements()
-	local minFraction = (
-		(before and (self:GetCoord(before) + self:GetExtent(before)) or 0.0) + self:GetExtent(self) / 2.0
-	) / self:GetExtent(self:GetParent())
-	local maxFraction = (
-		(after and self:GetCoord(after) or self:GetExtent(self:GetParent())) - self:GetExtent(self) / 2.0
-	) / self:GetExtent(self:GetParent())
-	return math.clamp(fraction, minFraction, maxFraction)
-end
-function gui.Resizer:GetRelativeFraction(fraction)
-	if util.is_valid(self.m_element0) == false or util.is_valid(self.m_element1) == false then
-		return 0.0
-	end
-	local w = self:GetExtent(self:GetParent())
-
-	local start = self:GetCoord(self.m_element0)
-	local wLocal = self:GetRangeExtents()
-	return ((fraction * w) - start) / wLocal
-end
-function gui.Resizer:UpdateFraction()
-	if util.is_valid(self.m_element0) == false or util.is_valid(self.m_element1) == false then
-		return
-	end
-	local fraction = self:GetRelativeFraction(self:GetFraction())
-	local e = self:GetRangeExtents()
-	local e0 = math.floor(fraction * e) - self:GetExtent(self) / 2
-	local e1 = e - e0 - self:GetExtent(self)
-	self:SetExtent(self.m_element0, e0)
-	self:SetExtent(self.m_element1, e1)
-	-- We need to update the parent VBox/HBox element right away,
-	-- in case there are other resizer elements within it
-	self.m_updating = true
-	self:GetParent():Update()
-	self.m_updating = false
-end
 function gui.Resizer:GetExtent(el)
 	local mode = self:GetResizeMode()
 	return (mode == gui.Resizer.RESIZE_MODE_VERTICAL) and el:GetWidth() or el:GetHeight()
@@ -216,55 +143,52 @@ function gui.Resizer:GetCoord(el)
 	local mode = self:GetResizeMode()
 	return (mode == gui.Resizer.RESIZE_MODE_VERTICAL) and el:GetX() or el:GetY()
 end
-function gui.Resizer:SetExtent(el, ext)
-	local mode = self:GetResizeMode()
-	if mode == gui.Resizer.RESIZE_MODE_VERTICAL then
-		el:SetWidth(ext)
-	else
-		el:SetHeight(ext)
-	end
+local function get_limits(el, horizontal)
+	local fMin, fMax
+	if horizontal then fMin, fMax = el.GetMinWidth, el.GetMaxWidth
+	else fMin, fMax = el.GetMinHeight, el.GetMaxHeight end
+	return (fMin and fMin(el)) or 0, (fMax and fMax(el)) or math.huge
 end
-function gui.Resizer:GetFullExtent()
-	if util.is_valid(self.m_element0) == false or util.is_valid(self.m_element1) == false then
-		return 0.0
-	end
-	return self:GetExtent(self.m_element0) + self:GetExtent(self.m_element1) + self:GetExtent(self)
-end
-function gui.Resizer:CalcFraction(pos)
-	return pos / self:GetExtent(self:GetParent())
+
+function gui.Resizer:MoveCenterTo(center)
+	local el0, el1 = self:ResolveElements()
+	if util.is_valid(el0) == false or util.is_valid(el1) == false then return end
+	local horizontal = self:IsHorizontalResize()
+	local r = self:GetExtent(self)
+	local rangeStart = self:GetCoord(el0)
+	local rangeEnd = self:GetCoord(el1) + self:GetExtent(el1)
+
+	local gap0 = self:GetCoord(self) - (self:GetCoord(el0) + self:GetExtent(el0))
+	local gap1 = self:GetCoord(el1) - (self:GetCoord(self) + r)
+	local total = (rangeEnd - rangeStart) - r - gap0 - gap1
+	if total <= 0 then return end
+
+	local e0 = center - r / 2 - gap0 - rangeStart
+	local min0, max0 = get_limits(el0, horizontal)
+	local min1, max1 = get_limits(el1, horizontal)
+	local lo = math.max(min0, total - max1)
+	local hi = math.min(max0, total - min1)
+	self:SetRatio(math.clamp(e0, lo, math.max(lo, hi)) / total)
 end
 function gui.Resizer:MouseCallback(mouseButton, state, mods)
-	if mouseButton == input.MOUSE_BUTTON_LEFT then
-		if state == input.STATE_PRESS then
-			self:SetCursorMovementCheckEnabled(true)
-			if util.is_valid(self.m_cbMove) == false then
-				local mode = self:GetResizeMode()
-				if mode == gui.Resizer.RESIZE_MODE_VERTICAL then
-					local xStart = self:GetCursorPos().x
-					self.m_cbMove = self:AddCallback("OnCursorMoved", function(el, x, y)
-						local fraction = self:CalcFraction(self:GetX() + self:GetExtent(self) / 2.0 + (x - xStart))
-						fraction = self:ClampFraction(fraction)
-						self:SetFraction(fraction)
-						self:UpdateFraction()
-					end)
-				elseif mode == gui.Resizer.RESIZE_MODE_HORIZONTAL then
-					local yStart = self:GetCursorPos().y
-					self.m_cbMove = self:AddCallback("OnCursorMoved", function(el, x, y)
-						local fraction = self:CalcFraction(self:GetY() + self:GetExtent(self) / 2.0 + (y - yStart))
-						fraction = self:ClampFraction(fraction)
-						self:SetFraction(fraction)
-						self:UpdateFraction()
-					end)
-				end
-			end
-		elseif state == input.STATE_RELEASE then
-			self:SetCursorMovementCheckEnabled(false)
-			if util.is_valid(self.m_cbMove) then
-				self.m_cbMove:Remove()
-			end
-		end
-		return util.EVENT_REPLY_HANDLED
+	if mouseButton ~= input.MOUSE_BUTTON_LEFT then
+		return util.EVENT_REPLY_UNHANDLED
 	end
-	return util.EVENT_REPLY_UNHANDLED
+	if state == input.STATE_PRESS then
+		self:SetCursorMovementCheckEnabled(true)
+		if util.is_valid(self.m_cbMove) == false then
+			local horizontal = self:IsHorizontalResize()
+			local cursor = self:GetCursorPos()
+			local grab = horizontal and cursor.x or cursor.y
+			self.m_cbMove = self:AddCallback("OnCursorMoved", function(el, x, y)
+				local pos = horizontal and x or y
+				self:MoveCenterTo(self:GetCoord(self) + self:GetExtent(self) / 2 + (pos - grab))
+			end)
+		end
+	elseif state == input.STATE_RELEASE then
+		self:SetCursorMovementCheckEnabled(false)
+		if util.is_valid(self.m_cbMove) then self.m_cbMove:Remove() end
+	end
+	return util.EVENT_REPLY_HANDLED
 end
 gui.register("resizer", gui.Resizer)
