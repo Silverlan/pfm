@@ -6,7 +6,7 @@ util.register_class("shader.PFMGrid", shader.BaseGUI)
 shader.PFMGrid.FragmentShader = "programs/pfm/grid"
 shader.PFMGrid.VertexShader = "programs/pfm/grid"
 
-local PUSH_CONSTANT_SIZE = util.SIZEOF_MAT4
+local PUSH_CONSTANT_SIZE = util.SIZEOF_MAT3X4
 	+ util.SIZEOF_VECTOR4
 	+ util.SIZEOF_INT
 	+ util.SIZEOF_FLOAT
@@ -42,7 +42,7 @@ function shader.PFMGrid:Record(pcb, lineCount, strideX, color, yMultiplier, line
 		return false
 	end
 
-	local dsPushConstants = util.DataStream(PUSH_CONSTANT_SIZE - util.SIZEOF_MAT4 - util.SIZEOF_INT)
+	local dsPushConstants = util.DataStream(PUSH_CONSTANT_SIZE - util.SIZEOF_MAT3X4 - util.SIZEOF_INT)
 	dsPushConstants:Seek(0)
 	dsPushConstants:WriteVector4(color:ToVector4())
 	dsPushConstants:WriteUInt32(lineCount)
@@ -55,13 +55,13 @@ function shader.PFMGrid:Record(pcb, lineCount, strideX, color, yMultiplier, line
 	self:RecordBeginDraw(pcb)
 	shader:RecordBindVertexBuffers(pcb, { vertexBuffer })
 	pcb:RecordSetLineWidth(lineWidth or 1)
-	shader:RecordPushConstants(pcb, udm.TYPE_MAT4, DynArg("matDraw"))
-	shader:RecordPushConstants(pcb, dsPushConstants, util.SIZEOF_MAT4)
+	shader:RecordPushConstants(pcb, udm.TYPE_MAT3X4, DynArg("matDraw"))
+	shader:RecordPushConstants(pcb, dsPushConstants, util.SIZEOF_MAT3X4)
 	shader:RecordPushConstants(
 		pcb,
 		udm.TYPE_UINT32,
 		DynArg("viewportSize"),
-		util.SIZEOF_MAT4 + dsPushConstants:GetSize()
+		util.SIZEOF_MAT3X4 + dsPushConstants:GetSize()
 	)
 	shader:RecordDraw(pcb, 2, lineCount)
 	shader:RecordEndDraw(pcb)

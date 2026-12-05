@@ -11,7 +11,7 @@
 
 layout(LAYOUT_PUSH_CONSTANTS()) uniform PushConstants
 {
-    mat4 modelMatrix;
+	mat3x4 modelMatrix;
 	vec4 color;
 	vec2 xRange;
 	vec2 yRange;
