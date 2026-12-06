@@ -376,6 +376,12 @@
 	".context-menu__content-area" {
 		width: "100%"
 	}
+	".context-menu__arrow" {
+		material: "gui/pfm/icons/chevron-right"
+		color: "$STYLE_TEXT_PRIMARY"
+		width: 7
+		height: 12
+	}
 	
 	".scrollbar" {
 		backgroundColor: "$COLOR_BG_INSET"
