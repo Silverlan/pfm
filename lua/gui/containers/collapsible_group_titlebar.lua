@@ -13,20 +13,19 @@ function gui.CollapsibleGroupTitleBar:OnInitialize()
 
 	self.m_collapsed = false
 	self.m_button = gui.create("WIBase", self.m_contents)
-	self.m_button:SetMouseInputEnabled(true)
-	self.m_button:AddCallback("OnMouseEvent", function(el, button, state, mods)
-		if button == input.MOUSE_BUTTON_LEFT and state == input.STATE_PRESS then
-			self:Toggle()
-			return util.EVENT_REPLY_HANDLED
-		end
-	end)
 	self.m_button:AddStyleClass("collapsible-panel__button")
 	self.m_button:AddStyleClass("collapsible-panel__button--collapsed")
-	self.m_button:SetMouseInputEnabled(true)
 	
 	self.m_name = gui.create("WIText", self.m_contents)
 
 	self:AddStyleClass("collapsible-section__title-bar")
+	self:SetMouseInputEnabled(true)
+end
+function gui.CollapsibleGroupTitleBar:MouseCallback(button, state, mods)
+	if button == input.MOUSE_BUTTON_LEFT and state == input.STATE_PRESS then
+		self:Toggle()
+		return util.EVENT_REPLY_HANDLED
+	end
 end
 function gui.CollapsibleGroupTitleBar:Collapse()
 	self.m_collapsed = true
