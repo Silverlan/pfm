@@ -67,6 +67,8 @@ function Element:InitializeMenuBar()
 			pSubItem:SetName("empty_project")
 			pSubMenu:ScheduleUpdate()
 
+			pContext:AddLine()
+
 			local pSubItem = pContext:AddItem(locale.get_text("open") .. "...", function(pItem)
 				if util.is_valid(self) == false then
 					return
@@ -126,6 +128,9 @@ function Element:InitializeMenuBar()
 					pSubItem:SetEnabled(false)
 				end
 			end
+
+			pContext:AddLine()
+
 			local itemSave = pContext:AddItem(locale.get_text("save") .. "...", function(pItem)
 				if util.is_valid(self) == false then
 					return
@@ -230,6 +235,8 @@ function Element:InitializeMenuBar()
 				end)
 				pFileDialog:Update()
 			end
+
+			pContext:AddLine()
 
 			local pItem, pSubMenu = pContext:AddSubMenu(gui.Loc("import"))
 			pItem:SetName("import")
@@ -396,6 +403,8 @@ function Element:InitializeMenuBar()
 			self:PopulateCustomMenuOptions("export", pSubMenu)
 			pSubMenu:ScheduleUpdate()
 
+			pContext:AddLine()
+
 			local pSubItem = pContext:AddItem(gui.Loc("pfm_change_map"), function(pItem)
 				if util.is_valid(self) == false then
 					return
@@ -463,6 +472,7 @@ function Element:InitializeMenuBar()
 			if(util.is_valid(self) == false) then return end
 			tool.close_filmmaker()
 		end)]]
+			pContext:AddLine()
 			local pSubItem = pContext:AddItem(gui.Loc("close"), function(pItem)
 				if util.is_valid(self) == false then
 					return
@@ -472,6 +482,8 @@ function Element:InitializeMenuBar()
 				end)
 			end)
 			pSubItem:SetName("close")
+
+			pContext:AddLine()
 			local pSubItem = pContext:AddItem(gui.Loc("exit"), function(pItem)
 				if util.is_valid(self) == false then
 					return
@@ -587,6 +599,8 @@ function Element:InitializeMenuBar()
 			)
 			pItemSaveUndoStack:SetName("save_undo_stack")
 
+			pContext:AddLine()
+
 			local pItemDelete = pContext:AddItem(gui.Loc("delete"), function(pItem)
 				if util.is_valid(self) == false then
 					return
@@ -603,6 +617,8 @@ function Element:InitializeMenuBar()
 				pItemCopy:SetEnabled(false)
 				pItemDelete:SetEnabled(false)
 			end
+
+			pContext:AddLine()
 
 			pContext
 				:AddItem(gui.Loc("pfm_menu_reload_game_view"), function(pItem)
@@ -701,6 +717,8 @@ function Element:InitializeMenuBar()
 			end
 			pItem:SetTooltip(gui.Loc("pfm_menu_change_language"))
 			pSubMenu:ScheduleUpdate()
+
+			pContext:AddLine()
 
 			pContext:AddItem(gui.Loc("settings"), function(pItem)
 				if util.is_valid(self) == false then
@@ -916,6 +934,8 @@ function Element:InitializeMenuBar()
 		pSubItem:SetTooltip(gui.Loc("pfm_menu_context_restore_default_layout_state"))
 		pSubItem:SetName("restore_default_layout_state")
 
+		pContext:AddLine()
+
 		local pItem, pSubMenu = pContext:AddSubMenu(gui.Loc("pfm_theme"))
 		pItem:SetName("theme")
 		pSubMenu:SetName("theme_menu")
@@ -939,6 +959,8 @@ function Element:InitializeMenuBar()
 		end
 		pItem:SetTooltip(gui.Loc("pfm_menu_theme"))
 		pSubMenu:ScheduleUpdate()
+
+		pContext:AddLine()
 
 		local pItem, pSubMenu = pContext:AddSubMenu(gui.Loc("pfm_font"))
 		pItem:SetName("font")
@@ -989,6 +1011,8 @@ function Element:InitializeMenuBar()
 			end)
 			pSubItem:SetName("wiki")
 
+			pContext:AddLine()
+
 			local pSubItem = pContext:AddItem(gui.Loc("pfm_report_a_bug"), function(pItem)
 				file.create_path("temp")
 
@@ -1027,6 +1051,8 @@ function Element:InitializeMenuBar()
 				)
 			end)
 			pSubItem:SetName("request_a_feature")
+
+			pContext:AddLine()
 
 			if self:AreAutomaticUpdatesEnabled() then
 				local pSubItem = pContext:AddItem(gui.Loc("pfm_check_for_updates"), function(pItem)
