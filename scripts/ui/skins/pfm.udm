@@ -48,6 +48,10 @@
 			COLOR_TANGENT_OUT:      "#1a7f37"
 			COLOR_CLIP:             "#eaeef2"
 			COLOR_CLIP_HEADER:      "#d1d9e0"
+			COLOR_FILMSTRIP_BG: "#888888"
+
+			COLOR_BUTTON_BG_TOP: "#d5d5d5"
+			COLOR_BUTTON_BG_BOTTOM: "#ffffff"
 
 			// Alpha
 			ALPHA_SCRIM: 180
@@ -61,10 +65,10 @@
 						cache: false
 						styleSheet: {
 							".stop-top" {
-								"stop-color": "$COLOR_BG_RAISED"
+								"stop-color": "$COLOR_BUTTON_BG_TOP"
 							}
 							".stop-bottom" {
-								"stop-color": "$COLOR_BG_PANEL"
+								"stop-color": "$COLOR_BUTTON_BG_BOTTOM"
 							}
 						}
 					}
@@ -198,6 +202,10 @@
 	}
 	".timeline__axis" {
 		width: "100%"
+		backgroundColor: "$COLOR_BORDER"
+	}
+	".timeline__axis witext" {
+		color: "#000000"
 	}
 	".timeline__playhead" {}
 	".timeline-axis__text" {}
@@ -230,6 +238,10 @@
 	".editor__actor-component witext" {
 		color: "#2e8b57"
 	}
+	".editor__scene-graph" {
+		backgroundColor: "$COLOR_BG_RAISED"
+	}
+	".editor__properties" {}
 
 	// Icons
 	".editor-icon" {color: "$COLOR_ACCENT"}
@@ -276,6 +288,7 @@
 	".button:hover" { backgroundColor: "$COLOR_HOVER" }
 	".button:pressed" { backgroundColor: "$COLOR_PRESSED" }
 	".button:disabled" { backgroundColor: "$COLOR_DISABLED_BG" }
+	".button:disabled .button__icon" { color: "$COLOR_DISABLED_BG" }
 	".button--standalone" {
 		background: {
 			nineSliceMaterial: "$BUTTON"
@@ -403,6 +416,10 @@
 	// Menu-bar
 	".menu-item" {
 		height: 24
+		backgroundColor: "$COLOR_BG_RAISED"
+	}
+	".menu-item .arrow" {
+		color: "$STYLE_TEXT_PRIMARY"
 	}
 	".menu-item__content-area" {
 		padding: [8, 2, 8, 2]
@@ -415,7 +432,15 @@
 	".context-menu__scroll-container .vbox .menu-item" {
 		height: 24
 	}
-	".menu-item::selection-bar" {
+	".menu-item:hover" {
+		backgroundColor: "$COLOR_SELECTED_HOVER"
+	}
+	".context-menu__line" {
+		width: "100%"
+		height: 1
+		backgroundColor: "$COLOR_SELECTED_HOVER"
+	}
+	/*".menu-item::selection-bar" {
 		type: "WIRect"
 		width: "100%"
 		height: 4
@@ -429,7 +454,7 @@
 	".menu-item:disabled" { backgroundColor: "$COLOR_DISABLED_BG" }
 	".menu-item:disabled::selection-bar" {
 		visible: false
-	}
+	}*/
 	".menu-bar__content-area" {
 		backgroundColor: "$COLOR_BG_RAISED"
 	}
@@ -656,7 +681,9 @@
 	".udm-editor__scroll-container" {
 		flex: 1
 	}
-
+	".collapsible-section__title-bar" {
+		backgroundColor: "$COLOR_BG_RAISED"
+	}
 	".header" {
 		justifyContent: "center"
 	}
@@ -674,6 +701,9 @@
 		backgroundColor: "$COLOR_CLIP_HEADER"
 		paddingLeft: 5
 		paddingTop: 2
+	}
+	".clip__header witext" {
+		color: "#000000"
 	}
 	".clip__title" {}
 	".clip__body" {
@@ -743,7 +773,7 @@
 		height: 100
 		background: {
 			nineSliceMaterial: "gui/pfm/editors/clip_editor/sequence_filmstrip_background"
-			color: "#888888"
+			color: "$COLOR_FILMSTRIP_BG"
 		}
 	}
 	".sequence-filmstrip__content-area" {
@@ -790,6 +820,7 @@
 		alignY: "center"
 	}
 	".sequence-filmstrip__perforations" {
+		color: "$COLOR_BG_RAISED"
 		height: 4
 	}
 
