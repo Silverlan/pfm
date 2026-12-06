@@ -613,8 +613,33 @@
 	".beta_info" {
 		color: "#ff0000"
 	}
-	"resizer" {
+	".resizer" {
 		backgroundColor: "$COLOR_BG_RAISED"
+	}
+	".resizer-handle" {
+		color: "$COLOR_BORDER"
+		alignX: "center"
+		alignY: "center"
+	}
+	".resizer:hover" {
+		backgroundColor: "$COLOR_SELECTED_HOVER"
+	}
+	".resizer:hover .resizer-handle" {
+		color: "$COLOR_BORDER_FOCUS"
+	}
+	".resizer--horizontal" {
+		height: 8
+		cursor: "vresize"
+	}
+	".resizer--vertical" {
+		width: 8
+		cursor: "hresize"
+	}
+	".resizer--horizontal .resizer-handle" {
+		material: "gui/pfm/resizer-handle-h"
+	}
+	".resizer--vertical .resizer-handle" {
+		material: "gui/pfm/resizer-handle-v"
 	}
 	"pfm_info_bar" {
 		backgroundColor: "$COLOR_BG_RAISED"

@@ -10,16 +10,10 @@ function gui.Resizer:OnInitialize()
 	self:SetMouseInputEnabled(true)
 
 	self:ApplySize(8, 8)
+	self:AddStyleClass("resizer")
 
-	self.m_dotContainer = gui.create("WIBase", self)
-	self.m_dots = {}
-	for i = 1, 3 do
-		-- TODO: Move this to style
-		local p = gui.create("WIRect", self.m_dotContainer)
-		p:SetColor(Color(154, 154, 154))
-		p:SetSize(2, 2)
-		table.insert(self.m_dots, p)
-	end
+	self.m_resizerHandle = gui.create("WITexturedRect", self)
+		:AddStyleClass("resizer-handle")
 
 	local parent = self:GetParent()
 	self:SetResizeMode(parent:IsHorizontalBox() and gui.Resizer.RESIZE_MODE_VERTICAL or gui.Resizer.RESIZE_MODE_HORIZONTAL)
@@ -58,36 +52,13 @@ function gui.Resizer:IsHorizontalResize()
 end
 function gui.Resizer:SetResizeMode(mode)
 	self.m_resizeMode = mode
+
+	self:RemoveStyleClass("resizer--horizontal")
+	self:RemoveStyleClass("resizer--vertical")
 	if mode == gui.Resizer.RESIZE_MODE_VERTICAL then
-		self:SetCursor(gui.CURSOR_SHAPE_HRESIZE)
-
-		self:SetHeight(8)
-		local y = 0
-		for i, p in ipairs(self.m_dots) do
-			if p:IsValid() then
-				p:SetPos(0, y)
-				y = y + p:GetHeight() + 3
-			end
-		end
+		self:AddStyleClass("resizer--vertical")
 	elseif mode == gui.Resizer.RESIZE_MODE_HORIZONTAL then
-		self:SetCursor(gui.CURSOR_SHAPE_VRESIZE)
-
-		self:SetWidth(8)
-		local x = 0
-		for i, p in ipairs(self.m_dots) do
-			if p:IsValid() then
-				p:SetPos(x, 0)
-				x = x + p:GetWidth() + 3
-			end
-		end
-	end
-	if self.m_dotContainer:IsValid() then
-		self.m_dotContainer:SizeToContents()
-		self.m_dotContainer:SetPos(
-			self:GetWidth() * 0.5 - self.m_dotContainer:GetWidth() * 0.5,
-			self:GetHeight() * 0.5 - self.m_dotContainer:GetHeight() * 0.5
-		)
-		self.m_dotContainer:SetAnchor(0.5, 0.5, 0.5, 0.5)
+		self:AddStyleClass("resizer--horizontal")
 	end
 end
 function gui.Resizer:GetResizeMode()
