@@ -12,9 +12,14 @@ function gui.EditableEntry:OnInitialize()
 	self:ApplySize(128, 32)
 	self.m_centerText = true
 
-	self.m_descContainer = gui.create("WIBase", self, 0, 0, self:GetWidth(), self:GetHeight(), 0, 0, 1, 1)
-	local pText = gui.create("WIText", self.m_descContainer)
-	pText:AddStyleClass("input-field__text")
+	self.m_descContainer = gui.create_hbox(self)
+		:AddStyleClass("input-field__content-area")
+	local labelContainer = gui.create_hbox(self.m_descContainer)
+		:AddStyleClass("input-field__label-container")
+	local controlContainer = gui.create_hbox(self.m_descContainer)
+		:AddStyleClass("input-field__control-container")
+	local pText = gui.create("WIText", labelContainer)
+		:AddStyleClass("input-field__text")
 	self.m_pText = pText
 
 	local cbOnChildAdded
@@ -22,20 +27,21 @@ function gui.EditableEntry:OnInitialize()
 		if self.m_empty then
 			return
 		end
+		elChild:SetParent(controlContainer)
 		self.m_target = elChild
 		if elChild:IsType(gui.TYPE_WITEXTENTRY) or elChild:IsType(gui.TYPE_WIDROPDOWNMENU) then
 			elChild:AddCallback("OnTextChanged", function()
 				self:UpdateText()
 			end)
 			elChild:AddCallback("OnMenuClosed", function(el)
-				self.m_target:SetVisible(false)
+				--self.m_target:SetVisible(false)
 			end)
-			elChild:SetVisible(false)
+			--elChild:SetVisible(false)
 		elseif elChild:IsType(gui.TYPE_WITEXT) then
 			elChild:AddCallback("OnTextChanged", function()
 				self:UpdateText()
 			end)
-			elChild:SetVisible(false)
+			--elChild:SetVisible(false)
 		elseif elChild:IsType(gui.TYPE_PFM_COLOR_ENTRY) then
 			self:RemoveStyleClass("input-field")
 			self:AddStyleClass("input_field_outline")
@@ -54,17 +60,17 @@ function gui.EditableEntry:OnInitialize()
 			elChild:GetColorProperty():AddCallback(update_text_color)
 			update_text_color()
 		elseif elChild:IsType(gui.TYPE_TOGGLE_OPTION) then
-			self.m_pText:SetVisible(false)
+			--self.m_pText:SetVisible(false)
 		elseif elChild:IsType(gui.TYPE_PFM_SLIDER) then
 			elChild:AddCallback("OnLeftValueChanged", function()
 				self:UpdateText()
 			end)
-			elChild:SetVisible(false)
+			--elChild:SetVisible(false)
 		else
 			elChild:AddCallback("OnValueChanged", function()
 				self:UpdateText()
 			end)
-			elChild:SetVisible(false)
+			--elChild:SetVisible(false)
 		end
 		if util.is_valid(cbOnChildAdded) then
 			cbOnChildAdded:Remove()
@@ -72,17 +78,18 @@ function gui.EditableEntry:OnInitialize()
 	end)
 	local cbOnChildRemoved
 	cbOnChildRemoved = self:AddCallback("OnChildRemoved", function(el, elChild)
-		if elChild == self.m_target then
+		--[[if elChild == self.m_target then
 			elChild:SetVisible(true)
 			if util.is_valid(cbOnChildRemoved) then
 				cbOnChildRemoved:Remove()
 			end
-		end
+		end]]
 	end)
 	self:SetMouseInputEnabled(true)
 
 	self:SetText("")
 	self:AddStyleClass("input-field")
+	self:SetUseAltMode(true)
 end
 function gui.EditableEntry:GetTarget()
 	return self.m_target
@@ -143,7 +150,7 @@ function gui.EditableEntry:MouseCallback(button, state, mods)
 		end
 		if self.m_target:IsType(gui.TYPE_WIDROPDOWNMENU) then
 			if self.m_useAltMode then
-				self.m_target:SetVisible(true)
+				-- self.m_target:SetVisible(true)
 				self.m_target:OpenMenu()
 			else
 				local isAltDown = input.get_key_state(input.KEY_LEFT_ALT) ~= input.STATE_RELEASE
@@ -213,7 +220,7 @@ function gui.EditableEntry:IsInEditMode()
 	return not self.m_descContainer:IsVisible()
 end
 function gui.EditableEntry:StartEditMode(enabled)
-	if self.m_activeTarget then
+	--[[if self.m_activeTarget then
 		return
 	end
 	if
@@ -230,7 +237,7 @@ function gui.EditableEntry:StartEditMode(enabled)
 		if enabled then
 			self.m_target:RequestFocus()
 		end
-	end
+	end]]
 end
 function gui.EditableEntry:SetText(text)
 	self.m_baseText = text
@@ -284,15 +291,8 @@ function gui.EditableEntry:UpdateText(value)
 	end
 
 	suffix = suffix .. value
-	self.m_pText:SetSuffixText(suffix)
+	-- self.m_pText:SetSuffixText(suffix)
 	self.m_pText:SetText(text)
-	if self.m_centerText then
-		self.m_pText:CenterToParent(true)
-	else
-		self.m_pText:ClearAnchor()
-		self.m_pText:SetX(5)
-		self.m_pText:CenterToParentY()
-	end
 
 	self:CallCallbacks("OnValueChanged")
 end
