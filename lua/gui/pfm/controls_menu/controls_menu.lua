@@ -222,14 +222,14 @@ end
 function gui.PFMControlsMenu:AddToggleControl(name, identifier, checked, onChange)
 	local el = gui.create("toggle_option")
 	local c = self:AddContainer(el)
-	apply_text(el, name)
+	-- apply_text(el, name)
 	el:SetChecked(checked)
 	apply_tooltip(el, name)
 
 	local wrapper = el:Wrap("editable_entry")
 	c:SetTargetElement(wrapper)
 	apply_text(wrapper, name)
-	el:GetCheckbox():AddCallback("OnChange", function(...)
+	el:AddCallback("OnChange", function(...)
 		self:OnValueChanged(identifier, el:IsChecked())
 		if onChange ~= nil then
 			onChange(...)
@@ -242,9 +242,12 @@ function gui.PFMControlsMenu:AddToggleControl(name, identifier, checked, onChang
 	return el, wrapper, c
 end
 function gui.PFMControlsMenu:AddSliderControl(name, identifier, default, min, max, onChange, stepSize, integer)
-	local slider = gui.create("pfm_slider")
-	local c = self:AddContainer(slider)
-	apply_text(slider, name)
+	local wrapper = gui.create("editable_entry")
+	local slider = gui.create("pfm_slider",wrapper)
+	local c = self:AddContainer(wrapper)
+	slider:SetShowValue(true)
+	apply_text(wrapper, name)
+
 	slider:SetRange(min, max)
 	if integer ~= nil then
 		slider:SetInteger(integer)
@@ -265,15 +268,14 @@ function gui.PFMControlsMenu:AddSliderControl(name, identifier, default, min, ma
 	return slider, nil, c
 end
 function gui.PFMControlsMenu:AddDropDownMenu(name, identifier, options, defaultOption, onChange)
-	local menu = gui.create("WIDropDownMenu")
-	local c = self:AddContainer(menu)
+	local wrapper = gui.create("editable_entry")
+	local menu = gui.create("WIDropDownMenu", wrapper)
+	local c = self:AddContainer(wrapper)
 	for _, option in pairs(options) do
 		local text = option[2]
 		if(util.get_type_name(text) ~= "Loc") then text = tostring(text) end
 		menu:AddOption(text, tostring(option[1]))
 	end
-	local wrapper = menu:Wrap("editable_entry")
-	c:SetTargetElement(wrapper)
 	apply_text(wrapper, name)
 	menu:AddCallback("OnOptionSelected", function(...)
 		self:OnValueChanged(identifier, menu:GetOptionValue(menu:GetSelectedOption()))

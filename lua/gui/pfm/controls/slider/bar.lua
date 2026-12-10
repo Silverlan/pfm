@@ -4,24 +4,21 @@
 include("cursor.lua")
 
 local Element = util.register_class("gui.PFMSliderBar", gui.Base)
-
-function Element:__init()
-	gui.Base.__init(self)
-end
 function Element:OnInitialize()
 	gui.Base.OnInitialize(self)
 
 	self:ApplySize(128, 7)
 
-	self.m_offsetFromDefaultIndicator = gui.create("WIRect", self, 0, 0, self:GetWidth(), self:GetHeight(), 0, 0, 1, 1)
-	self.m_offsetFromDefaultIndicator:SetColor(Color(61, 61, 61))
-
-	local bgFilled = gui.create("WIRect", self)
+	local bgFilled = gui.create("WIBase", self)
 	bgFilled:AddStyleClass("slider-fill")
 	self.m_bgFilled = bgFilled
 
+	local defaultTick = gui.create("WIRect", self, 0, 0, 1, self:GetHeight())
+	defaultTick:AddStyleClass("slider-default-tick")
+	self.m_defaultTick = defaultTick
+
 	local cursorRect = gui.create("WIRect", self, 0, 0, 1, self:GetHeight())
-	cursorRect:SetColor(Color(131, 131, 131))
+	cursorRect:AddStyleClass("slider-cursor")
 	self.m_cursorRect = cursorRect
 
 	self.m_cursor = cursorRect:Wrap("pfm_slider_cursor")
@@ -109,49 +106,46 @@ function Element:OffsetToValue(x)
 	return self:GetMin() + (self:GetMax() - self:GetMin()) * x
 end
 function Element:OnSizeChanged()
-	if util.is_valid(self.m_cursorRect) then
-		self.m_cursorRect:ApplyHeight(self:GetHeight())
+	for _, el in ipairs({self.m_cursorRect, self.m_cursor, self.m_bgFilled, self.m_defaultTick}) do
+		if util.is_valid(el) then
+			el:ApplyHeight(self:GetHeight())
+		end
 	end
-	if util.is_valid(self.m_cursor) then
-		self.m_cursor:ApplyHeight(self:GetHeight())
-	end
-	if util.is_valid(self.m_bgFilled) then
-		self.m_bgFilled:ApplyHeight(self:GetHeight())
-	end
+	self:ScheduleUpdate()
+end
+function Element:SetFillOrigin(value)
+	self.m_fillOrigin = value
 	self:ScheduleUpdate()
 end
 function Element:OnUpdate()
 	local value = self:GetValue()
 	if value == nil then
-		if util.is_valid(self.m_offsetFromDefaultIndicator) then
-			self.m_offsetFromDefaultIndicator:SetVisible(false)
+		if util.is_valid(self.m_defaultTick) then
+			self.m_defaultTick:SetVisible(false)
 		end
-		--if(util.is_valid(self.m_cursor)) then self.m_cursor:SetVisible(false) end
 		return
 	end
 
-	local x = self:ValueToOffset(self:GetValue())
+	local x = self:ValueToOffset(value)
 	if util.is_valid(self.m_cursor) then
-		--self.m_cursor:SetVisible(true)
 		self.m_cursor:ApplyX(x)
 	end
 
 	if util.is_valid(self.m_bgFilled) then
-		self.m_bgFilled:ApplyWidth(x)
+		local xOrigin = (self.m_fillOrigin ~= nil) and self:ValueToOffset(self.m_fillOrigin) or 0
+		self.m_bgFilled:ApplyX(math.min(x, xOrigin))
+		self.m_bgFilled:ApplyWidth(math.abs(x - xOrigin))
 	end
 
-	local default = self:GetDefault()
-	if default == nil or util.is_valid(self.m_offsetFromDefaultIndicator) == false then
-		if util.is_valid(self.m_offsetFromDefaultIndicator) then
-			self.m_offsetFromDefaultIndicator:SetVisible(false)
+	if util.is_valid(self.m_defaultTick) then
+		local default = self:GetDefault()
+		self.m_defaultTick:SetVisible(default ~= nil)
+		if default ~= nil then
+			local w = self.m_defaultTick:GetWidth()
+			
+			local xTick = math.clamp(math.floor(self:ValueToOffset(default) - w / 2), 0, self:GetWidth() - w)
+			self.m_defaultTick:ApplyX(xTick)
 		end
-		return
 	end
-	self.m_offsetFromDefaultIndicator:SetVisible(true)
-	local xDefault = self:ValueToOffset(default)
-	local xMin = math.min(x, xDefault)
-	local xMax = math.max(x, xDefault)
-	self.m_offsetFromDefaultIndicator:ApplyX(xMin)
-	self.m_offsetFromDefaultIndicator:ApplyWidth(xMax - xMin)
 end
 gui.register("pfm_slider_bar", Element)

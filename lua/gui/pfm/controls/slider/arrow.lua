@@ -7,17 +7,16 @@ function Element:OnInitialize()
 	gui.Base.OnInitialize(self)
 
 	self:ApplySize(12, 20)
+	self:AddStyleClass("slider-arrow")
 
 	local elIcon = gui.create("WITexturedRect", self)
-	elIcon:SetMaterial("gui/pfm/arrow_left")
-	elIcon:SetSize(5, 7)
-	elIcon:SetAlignment(gui.ALIGNMENT_CENTER)
+	elIcon:AddStyleClass("slider-arrow__icon")
 	self.m_elIcon = elIcon
 
 	self:SetMouseInputEnabled(true)
 end
 function Element:SetArrowType(type)
-	self.m_elIcon:SetMaterial("gui/pfm/arrow_" .. type)
+	self:AddStyleClass("slider-arrow--" .. type)
 end
 function Element:MouseCallback(button, state, mods)
 	if button == input.MOUSE_BUTTON_LEFT and state == input.STATE_PRESS then

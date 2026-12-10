@@ -814,7 +814,7 @@ function gui.PFMParticleEditor:PopulateAttributes(propertyType, opType, udmOpera
 					checkbox:SetChecked(toboolean(val))
 				end
 
-				checkbox:GetCheckbox():AddCallback("OnChange", function(el, value)
+				checkbox:AddCallback("OnChange", function(el, value)
 					set_key_value(name, value and "1" or "0")
 					self:ReloadParticle()
 				end)

@@ -8,18 +8,15 @@ include("slider/bar.lua")
 include("slider/arrow.lua")
 
 local Element = util.register_class("gui.PFMSlider", gui.Base)
-
-function Element:__init()
-	gui.Base.__init(self)
-end
 function Element:OnInitialize()
 	gui.Base.OnInitialize(self)
 
-	self:ApplySize(128, 20)
+	local inset = 1
+	self:ApplySize(128, 22)
 
-	self.m_sliderBarUpper = gui.create("pfm_slider_bar", self, 0, 3)
-	self.m_sliderBarUpper:SetWidth(self:GetWidth())
-	self.m_sliderBarUpper:SetHeight(self:GetHeight() - 6)
+	self.m_sliderBarUpper = gui.create("pfm_slider_bar", self, inset, inset)
+	self.m_sliderBarUpper:SetWidth(self:GetWidth() - inset * 2)
+	self.m_sliderBarUpper:SetHeight(self:GetHeight() - inset * 2)
 	self.m_sliderBarUpper:SetAnchor(0, 0, 1, 1)
 	self.m_sliderBarUpper:AddCallback("OnValueChanged", function(el, value)
 		self:CallCallbacks("OnLeftValueChanged", value)
@@ -37,7 +34,9 @@ function Element:OnInitialize()
 
 	local elArrow = gui.create("pfm_slider_arrow", self)
 	elArrow:SetArrowType("left")
-	elArrow:SetVisible(false)
+	elArrow:SetPos(inset, inset)
+	elArrow:SetHeight(self:GetHeight() - inset * 2)
+	elArrow:SetAnchor(0, 0, 0, 1)
 	elArrow:AddCallback("OnClicked", function(el)
 		local val = self:GetValue() - self.m_sliderBarUpper:GetCursor():GetDiscreteStepSize()
 		self:SetValue(math.clamp(val, self:GetMin(), self:GetMax()))
@@ -46,13 +45,13 @@ function Element:OnInitialize()
 
 	local elArrow = gui.create("pfm_slider_arrow", self)
 	elArrow:SetArrowType("right")
-	elArrow:SetVisible(false)
+	elArrow:SetPos(self:GetWidth() - elArrow:GetWidth() - inset, inset)
+	elArrow:SetHeight(self:GetHeight() - inset * 2)
+	elArrow:SetAnchor(1, 0, 1, 1)
 	elArrow:AddCallback("OnClicked", function(el)
 		local val = self:GetValue() + self.m_sliderBarUpper:GetCursor():GetDiscreteStepSize()
 		self:SetValue(math.clamp(val, self:GetMin(), self:GetMax()))
 	end)
-	elArrow:SetX(self:GetWidth() - elArrow:GetWidth())
-	elArrow:SetAnchor(1, 0, 1, 1)
 	self.m_elArrowRight = elArrow
 
 	--self.m_sliderBarUpper:GetCursor():SetStepSize(stepSize / (self:GetMax() - self:GetMin()))
@@ -81,15 +80,7 @@ function Element:OnInitialize()
 		return util.EVENT_REPLY_HANDLED
 	end)
 
-	self:AddStyleClass("input-field")
-end
-function Element:OnCursorEntered()
-	self.m_elArrowLeft:SetVisible(true)
-	self.m_elArrowRight:SetVisible(true)
-end
-function Element:OnCursorExited()
-	self.m_elArrowLeft:SetVisible(false)
-	self.m_elArrowRight:SetVisible(false)
+	self:AddStyleClass("slider")
 end
 function Element:TranslateValue(value)
 	local stepSize = self:GetStepSize()
@@ -404,8 +395,16 @@ function Element:SetText(text)
 	if util.is_valid(self.m_text) == false then
 		return
 	end
-	self.m_text:SetVisible(#pfm.util.get_ui_text(text) > 0)
+	self:SetShowValue(#pfm.util.get_ui_text(text) > 0)
 	self.m_baseText = text
+	self:UpdateText()
+end
+function Element:SetShowValue(show)
+	if util.is_valid(self.m_text) == false then
+		return
+	end
+	self.m_text:SetVisible(show)
+	self.m_showValue = show
 	self:UpdateText()
 end
 function Element:SetUnit(unit)
@@ -413,10 +412,12 @@ function Element:SetUnit(unit)
 	self:UpdateText()
 end
 function Element:UpdateText()
-	if self.m_baseText == nil then
+	if self.m_showValue ~= true then
 		return
 	end
-	local suffix = ": "
+	local suffix = ""
+	local hasBaseText = (self.m_baseText and #self.m_baseText > 0)
+	if(hasBaseText) then suffix = ": " end
 	suffix = suffix .. util.round_string(self:GetLeftValue(), self.m_numDecimalPlaces)
 	if self:GetLeftRightValueRatio() ~= 0.5 then
 		suffix = suffix .. " / " .. util.round_string(self:GetRightValue(), self.m_numDecimalPlaces)
@@ -424,7 +425,11 @@ function Element:UpdateText()
 	if self.m_unit ~= nil then
 		suffix = suffix .. " " .. self.m_unit
 	end
-	self.m_text:SetSuffixText(suffix)
-	self.m_text:SetText(self.m_baseText)
+	if(hasBaseText) then
+		self.m_text:SetSuffixText(suffix)
+		self.m_text:SetText(self.m_baseText)
+	else
+		self.m_text:SetText(suffix)
+	end
 end
 gui.register("pfm_slider", Element)
