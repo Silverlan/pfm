@@ -19,10 +19,10 @@
 			COLOR_BG_SCRIM:       "#000000"
 
 			// Interaction states
-			COLOR_HOVER:          "#e3e3e3"
+			COLOR_HOVER:          "#d5d5d5"
 			COLOR_PRESSED:        "#dcdcdc"
-			COLOR_SELECTED:       "#dddddd"
-			COLOR_SELECTED_HOVER: "#cccccc"
+			COLOR_SELECTED:       "#cccccc"
+			COLOR_SELECTED_HOVER: "#bbbbbb"
 			COLOR_DISABLED_BG:    "#888888"
 
 			// Borders
@@ -33,6 +33,7 @@
 			// Emphasis
 			COLOR_ACCENT:         "#0969da"
 			COLOR_ACCENT_SUBTLE:  "#a9c7f0" // e.g. slider-fill
+			COLOR_ACCENT_HOVER: "#0550ae"
 
 			// Status
 			COLOR_INFO:           "#0969da"
@@ -49,6 +50,11 @@
 			COLOR_CLIP:             "#eaeef2"
 			COLOR_CLIP_HEADER:      "#d1d9e0"
 			COLOR_FILMSTRIP_BG: "#888888"
+
+			COLOR_SCENE_GRAPH_TEXT_ACTOR: "#2973b0"
+			COLOR_SCENE_GRAPH_TEXT_COLLECTION: "#24292f"
+			COLOR_SCENE_GRAPH_TEXT_PROPERTY: "#525252"
+			COLOR_SCENE_GRAPH_TEXT_COMPONENT: "#177d43"
 
 			COLOR_BUTTON_BG_TOP: "#d5d5d5"
 			COLOR_BUTTON_BG_BOTTOM: "#ffffff"
@@ -132,6 +138,38 @@
 				inherits: "ICON_EXPAND"
 				"textures" { "albedo_map" { texture: "gui/pfm/dash-circle" } }
 			}
+
+			// Currently unused
+			/*"ICON_TOGGLE_ON" {
+				"textures"
+				{
+					"albedo_map" {
+						texture: "gui/pfm/icons/toggle-on-icon"
+						cache: false
+						width: 30
+						height: 18
+						styleSheet: {
+							".icon" { fill: "$COLOR_ICON" }
+							".knob" { fill: "#2be45f"}
+						}
+					}
+				}
+			}
+			"ICON_TOGGLE_OFF" {
+				"textures"
+				{
+					"albedo_map" {
+						texture: "gui/pfm/icons/toggle-off-icon"
+						cache: false
+						width: 30
+						height: 18
+						styleSheet: {
+							".icon" { fill: "$COLOR_ICON" }
+							".knob" { fill: "#4e4e4e"}
+						}
+					}
+				}
+			}*/
 		}
 	}
 
@@ -227,16 +265,16 @@
 
 	// Actor Editor
 	".editor__actor witext" {
-		color: "#4682b4"
+		color: "$COLOR_SCENE_GRAPH_TEXT_ACTOR"
 	}
 	".editor__actor-collection witext" {
-		color: "#969696"
+		color: "$COLOR_SCENE_GRAPH_TEXT_COLLECTION"
 	}
 	".editor__actor-property witext" {
-		color: "#505050"
+		color: "$COLOR_SCENE_GRAPH_TEXT_PROPERTY"
 	}
 	".editor__actor-component witext" {
-		color: "#2e8b57"
+		color: "$COLOR_SCENE_GRAPH_TEXT_COMPONENT"
 	}
 	".editor__scene-graph" {
 		backgroundColor: "$COLOR_BG_RAISED"
@@ -389,12 +427,6 @@
 	".context-menu__content-area" {
 		width: "100%"
 	}
-	".context-menu__arrow" {
-		material: "gui/pfm/icons/chevron-right"
-		color: "$STYLE_TEXT_PRIMARY"
-		width: 7
-		height: 12
-	}
 	
 	".scrollbar" {
 		backgroundColor: "$COLOR_BG_INSET"
@@ -414,6 +446,9 @@
 	}
 
 	// Menu-bar
+	".menu-bar__content-area" {
+		backgroundColor: "$COLOR_BG_RAISED"
+	}
 	".menu-item" {
 		height: 24
 		backgroundColor: "$COLOR_BG_RAISED"
@@ -424,6 +459,9 @@
 	".menu-item__content-area" {
 		padding: [8, 2, 8, 2]
 	}
+	".menu-item:hover" {
+		backgroundColor: "$COLOR_SELECTED_HOVER"
+	}
 	".context-menu .menu-item__content-area" {
 		justifyContent: "spaceBetween"
 		alignItems: "center"
@@ -432,31 +470,56 @@
 	".context-menu__scroll-container .vbox .menu-item" {
 		height: 24
 	}
-	".menu-item:hover" {
-		backgroundColor: "$COLOR_SELECTED_HOVER"
-	}
 	".context-menu__line" {
 		width: "100%"
 		height: 1
 		backgroundColor: "$COLOR_SELECTED_HOVER"
 	}
-	/*".menu-item::selection-bar" {
-		type: "WIRect"
+
+	// Toggle option
+	".toggle-option__content-area" {
+		spacing: 6
 		width: "100%"
-		height: 4
-		alignY: "bottom"
-		visible: false
-		color: "$COLOR_BORDER_FOCUS"
+		height: 18
+		alignItems: "center"
 	}
-	".menu-item:hover::selection-bar" {
-		visible: true
+	".toggle-option__track" {
+		width: 32
+		height: 18
+		padding: 2
+		alignItems: "center"
+		justifyContent: "start" // "off" state
+		background: {
+			color: "$COLOR_BORDER"
+			cornerRadii: [9, 9, 9, 9]
+		}
 	}
-	".menu-item:disabled" { backgroundColor: "$COLOR_DISABLED_BG" }
-	".menu-item:disabled::selection-bar" {
-		visible: false
-	}*/
-	".menu-bar__content-area" {
-		backgroundColor: "$COLOR_BG_RAISED"
+	".toggle-option__knob" {
+		width: 14
+		height: 14
+		background: {
+			color: "$STYLE_TEXT_INVERSE"
+			cornerRadii: [7, 7, 7, 7]
+		}
+	}
+	".toggle-option:hover .toggle-option__track" {
+		background: {
+			color: "$COLOR_TEXT_MUTED"
+			cornerRadii: [9, 9, 9, 9]
+		}
+	}
+	".toggle-option--checked .toggle-option__track" {
+		justifyContent: "end" // "on" state
+		background: {
+			color: "$COLOR_ACCENT"
+			cornerRadii: [9, 9, 9, 9]
+		}
+	}
+	".toggle-option--checked:hover .toggle-option__track" {
+		background: {
+			color: "$COLOR_ACCENT_HOVER"
+			cornerRadii: [9, 9, 9, 9]
+		}
 	}
 
 	// Tree
@@ -505,9 +568,39 @@
 	".input-field__text" {
 		// TODO: Medium font?
 	}
+	".input-field__content-area" {
+		width: "100%"
+		height: "100%"
+		alignItems: "center"
+		justifyContent: "spaceBetween"
+		paddingX: 10
+	}
+	".input-field__label-container" {
+		flex: 0.4
+		justifyContent: "end"
+		paddingRight: 5
+	}
+	".input-field__control-container" {
+		flex: 0.6
+		height: "100%"
+		paddingLeft: 5
+		alignItems: "center"
+	}
+	".input-field__control-container .dropdown-menu" {
+		flex: 1
+	}
+	".input-field__control-container .text-entry" {
+		flex: 1
+	}
+	".input-field .dropdown-menu" {
+		height: "100%"
+	}
+	".input-field .text-entry" {
+		height: "100%"
+	}
 	".input-control-panel" {
 		width: "100%"
-		backgroundColor: "$COLOR_BORDER"
+		// backgroundColor: "$COLOR_BORDER"
 	}
 	".input-control-panel__content-area" {
 		width: "100%"
@@ -626,21 +719,149 @@
 
 	// Text-entry
 	".text-entry" {
-		backgroundColor: "$COLOR_BG_INPUT"
+		background: {
+			color: "$COLOR_BG_INSET"
+			borderThickness: 1
+			borderColor: "$COLOR_BORDER_SUBTLE"
+			cornerRadii: [4, 4, 4, 4]
+		}
+	}
+	".text-entry__content-area" {
+		width: "100%"
+		height: "100%"
+		alignItems: "center"
+		paddingX: 8
+		spacing: 5
+	}
+	".text-entry:hover" {
+		background: {
+			color: "$COLOR_BG_INSET"
+			borderThickness: 1
+			borderColor: "$COLOR_BORDER"
+			cornerRadii: [4, 4, 4, 4]
+		}
+	}
+	".text-entry:focus" {
+		background: {
+			color: "$COLOR_BG_INPUT"
+			borderThickness: 1
+			borderColor: "$COLOR_BORDER_FOCUS"
+			cornerRadii: [4, 4, 4, 4]
+		}
+	}
+	".text-entry__field" {
+		flex: 1
+	}
+	".text-entry__caret" {
+		backgroundColor: "$STYLE_TEXT_PRIMARY"
+	}
+	".text-selection" {
+		backgroundColor: "$COLOR_ACCENT_SUBTLE"
+	}
+
+	// Drop-down menu
+	".dropdown-menu__list" {
+		backgroundColor: "$COLOR_BG_RAISED"
 		outlineColor: "$COLOR_BORDER"
 		outlineWidth: 1
 	}
-	".text-entry__caret" {
-		backgroundColor: "$COLOR_BORDER"
+	".dropdown-menu__option" {
+		height: 24
+		backgroundColor: "$COLOR_BG_RAISED"
 	}
-	".text-selection" {
-		backgroundColor: "$COLOR_SELECTED"
+	".dropdown-menu__option:hover" {
+		backgroundColor: "$COLOR_SELECTED_HOVER"
+	}
+	".dropdown-menu-option__content-area" {
+		width: "100%"
+		height: "100%"
+		padding: [8, 2, 8, 2]
+	}
+	".dropdown-menu__arrow" {
+		material: "gui/pfm/icons/chevron-down"
+		color: "$STYLE_TEXT_PRIMARY"
+		width: 12
+		height: 7
+		marginRight: 5
+	}
+	".dropdown-menu__text-entry" {
+		flex: 1
+	}
+	".dropdown-menu__content-area" {
+		width: "100%"
+		height: "100%"
+	}
+
+	// Slider
+	".slider" {
+		flex: 1
+		background: {
+			color: "$COLOR_BG_INSET"
+			borderThickness: 1
+			borderColor: "$COLOR_BORDER_SUBTLE"
+			cornerRadii: [4, 4, 4, 4]
+		}
+	}
+	".slider:hover" {
+		background: {
+			color: "$COLOR_BG_INSET"
+			borderThickness: 1
+			borderColor: "$COLOR_BORDER"
+			cornerRadii: [4, 4, 4, 4]
+		}
+	}
+	".slider-fill" {
+		background: {
+			color: "$COLOR_ACCENT_SUBTLE"
+			cornerRadii: [3, 0, 0, 3]
+		}
+	}
+	".slider-cursor" {
+		color: "$COLOR_ACCENT"
+	}
+	".slider-default-tick" {
+		color: "$COLOR_TEXT_MUTED"
+		width: 1
+	}
+
+	// Hide arrows unless slider is hovered
+	".slider-arrow" {
+		visible: false
+		background: {
+			alpha: 0
+		}
+	}
+	".slider:hover .slider-arrow" {
+		visible: true
+	}
+	".slider-arrow--left .slider-arrow__icon" {
+		material: "gui/pfm/arrow_left"
+	}
+	".slider-arrow--right .slider-arrow__icon" {
+		material: "gui/pfm/arrow_right"
+	}
+	".slider-arrow__icon" {
+		color: "$COLOR_ICON"
+		alignY: "center"
+		x: 3
+	}
+	".slider-arrow--left:hover" {
+		background: {
+			color: "$COLOR_HOVER"
+			cornerRadii: [3, 0, 0, 3]
+		}
+	}
+	".slider-arrow--right:hover" {
+		background: {
+			color: "$COLOR_HOVER"
+			cornerRadii: [0, 3, 3, 0]
+		}
+	}
+	".slider-arrow:hover .slider-arrow__icon" {
+		color: "$STYLE_TEXT_PRIMARY"
 	}
 
 	// Misc
-	".slider-fill" {
-		color: "$COLOR_ACCENT_SUBTLE"
-	}
 	".beta_info" {
 		color: "#ff0000"
 	}
