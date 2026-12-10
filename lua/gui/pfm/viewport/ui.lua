@@ -33,20 +33,14 @@ function gui.PFMCoreViewportBase:InitializeSettings(parent)
 		{"luxcorerender",gui.Loc("pfm_render_engine_luxcorerender")}
 	},0)]]
 	-- Live raytracing
-	local ctrlRt = p:AddDropDownMenu(gui.Loc("pfm_viewport_rt_enabled"), "rt_enabled", {
-		{ "0", gui.Loc("disabled") },
-		{ "1", gui.Loc("enabled") },
-	}, 0)
-	self.m_ctrlRt = ctrlRt
-	-- wrapper:SetUseAltMode(true)
-	self.m_ctrlRt:AddCallback("OnOptionSelected", function(el, idx)
+	local ctrlRt = p:AddToggleControl(gui.Loc("pfm_viewport_rt_enabled"), "rt_enabled", false, function(el, checked)
 		local pm = pfm.get_project_manager()
 		if util.is_valid(pm) and pm:CheckBuildKernels() then
 			return
 		end
-		local val = el:GetOptionValue(idx)
-		if val == "0" then
-			val = nil
+		local renderer
+		if checked == false then
+			renderer = nil
 			if util.is_valid(self.m_ctrlViewportMode) then
 				self.m_ctrlViewportMode:SelectOption("auto")
 			end
@@ -55,18 +49,18 @@ function gui.PFMCoreViewportBase:InitializeSettings(parent)
 			end
 			self.m_refreshRtView:SetVisible(false)
 		else
-			val = "cycles"
+			renderer = "cycles"
 			local pfm = pfm.get_project_manager()
 			local renderTab = pfm:GetRenderTab()
 			if util.is_valid(renderTab) then
-				val = renderTab:GetRenderSettings():GetRenderEngine()
+				renderer = renderTab:GetRenderSettings():GetRenderEngine()
 			end
 			if util.is_valid(self.m_ctrlViewportContainer) then
 				self.m_ctrlViewportContainer:SetVisible(true)
 			end
 			self.m_refreshRtView:SetVisible(true)
 		end
-		self:SetRtViewportRenderer(val)
+		self:SetRtViewportRenderer(renderer)
 	end)
 
 	local options = {
@@ -128,10 +122,9 @@ function gui.PFMCoreViewportBase:InitializeSettings(parent)
 	end)
 
 	self.m_ctrlTransformKeyframes =
-		p:AddDropDownMenu(gui.Loc("pfm_transform_keyframes"), "transform_keyframes", {
-			{ "0", gui.Loc("no") },
-			{ "1", gui.Loc("yes") },
-		}, 0)
+		p:AddToggleControl(gui.Loc("pfm_transform_keyframes"), "transform_keyframes", false, function(el, checked)
+			
+		end)
 
 	local gridSteps = { 0, 1, 2, 4, 8, 16, 32, 64, 128 }
 	options = {}
@@ -190,35 +183,21 @@ function gui.PFMCoreViewportBase:InitializeSettings(parent)
 	end)
 	-- end
 
-	self.m_ctrlShowBones = p:AddDropDownMenu(gui.Loc("pfm_show_bones"), "show_bones", {
-		{ "0", gui.Loc("no") },
-		{ "1", gui.Loc("yes") },
-	}, 1)
-	self.m_ctrlShowBones:AddCallback("OnOptionSelected", function(el, idx)
-		local enabled = toboolean(self.m_ctrlShowBones:GetOptionValue(self.m_ctrlShowBones:GetSelectedOption()))
+	self.m_ctrlShowBones = p:AddToggleControl(gui.Loc("pfm_show_bones"), "show_bones", true, function(el, checked)
+		local enabled = checked
 		pfm.get_project_manager():GetSelectionManager():SetShowBones(enabled)
 		pfm.tag_render_scene_as_dirty()
 	end)
 
 	self.m_ctrlShowSelectionWireframe =
-		p:AddDropDownMenu(gui.Loc("pfm_show_selection_wireframe"), "show_selection_wireframe", {
-			{ "0", gui.Loc("no") },
-			{ "1", gui.Loc("yes") },
-		}, 1)
-	self.m_ctrlShowSelectionWireframe:AddCallback("OnOptionSelected", function(el, idx)
-		local enabled = toboolean(
-			self.m_ctrlShowSelectionWireframe:GetOptionValue(self.m_ctrlShowSelectionWireframe:GetSelectedOption())
-		)
-		pfm.get_project_manager():GetSelectionManager():SetSelectionWireframeEnabled(enabled)
-		pfm.tag_render_scene_as_dirty()
-	end)
+		p:AddToggleControl(gui.Loc("pfm_show_selection_wireframe"), "show_selection_wireframe", true, function(el, checked)
+			local enabled = checked
+			pfm.get_project_manager():GetSelectionManager():SetSelectionWireframeEnabled(enabled)
+			pfm.tag_render_scene_as_dirty()
+		end)
 
-	self.m_ctrlShowAxes = p:AddDropDownMenu(gui.Loc("pfm_show_axes"), "show_axes", {
-		{ "0", gui.Loc("no") },
-		{ "1", gui.Loc("yes") },
-	}, 1)
-	self.m_ctrlShowAxes:AddCallback("OnOptionSelected", function(el, idx)
-		local enabled = toboolean(self.m_ctrlShowAxes:GetOptionValue(self.m_ctrlShowAxes:GetSelectedOption()))
+	self.m_ctrlShowAxes = p:AddToggleControl(gui.Loc("pfm_show_axes"), "show_axes", true, function(el, checked)
+		local enabled = checked
 		local ent = pfm.get_project_manager():GetWorldAxesGizmo()
 		if util.is_valid(ent) then
 			ent:SetEnabled(enabled)
