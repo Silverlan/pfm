@@ -566,7 +566,7 @@
 		}
 	}
 	".input-field__text" {
-		// TODO: Medium font?
+		// font: "pfm_medium"
 	}
 	".input-field__content-area" {
 		width: "100%"

@@ -13,11 +13,11 @@ pfm.show_base_loading_screen = function(enabled, title, logo, loadingText)
 	local elBase = gui.create("WIBase")
 	elBase:SetSize(1024, 768)
 
-	local fontSet = engine.get_default_font_set_name()
-	local fontFeatures = bit.bor(engine.FONT_FEATURE_FLAG_SANS_BIT, engine.FONT_FEATURE_FLAG_MONO_BIT)
-	engine.create_font("loading_main", fontSet, fontFeatures, 60)
+	local fontSet = gui.get_default_font_set_name()
+	local fontFeatures = bit.bor(gui.FONT_FEATURE_FLAG_SANS_BIT, gui.FONT_FEATURE_FLAG_MONO_BIT)
+	gui.create_font("loading_main", fontSet, fontFeatures, 60)
 
-	engine.create_font("loading_small", fontSet, fontFeatures, 14)
+	gui.create_font("loading_small", fontSet, fontFeatures, 14)
 
 	local el = gui.create("WITexturedRect", elBase, 0, 0, elBase:GetWidth(), elBase:GetHeight(), 0, 0, 1, 1)
 	el:SetMaterial("pfm/logo/bg_gradient")

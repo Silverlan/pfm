@@ -173,7 +173,7 @@ local function reload_skin_and_text_elements(refreshSkin)
 	end
 end
 console.add_change_callback("pfm_font", function(old, new)
-	if(#new == 0) then new = engine.get_default_font_set_name() end
+	if(#new == 0) then new = gui.get_default_font_set_name() end
 	if(pfm.is_valid_font_set(new) == false) then
 		pfm.log(
 			"Unknown font-set '" .. tostring(new) .. "'!",
@@ -182,6 +182,7 @@ console.add_change_callback("pfm_font", function(old, new)
 		)
 		return
 	end
+	pfm.set_active_font_set(new)
 	reload_skin_and_text_elements()
 end)
 console.add_change_callback("pfm_font_size_offset", function()

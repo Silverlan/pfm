@@ -9,12 +9,12 @@ pfm.register_font_set = function(identifier, baseFontSet, fontSizes)
 	local function initialize_font()
 		local forceReload = true
 		local baseIdentifier = "pfm_" .. identifier
-		local fontFeatures = bit.bor(engine.FONT_FEATURE_FLAG_SANS_BIT, engine.FONT_FEATURE_FLAG_MONO_BIT)
+		local fontFeatures = bit.bor(gui.FONT_FEATURE_FLAG_SANS_BIT, gui.FONT_FEATURE_FLAG_MONO_BIT)
 		local offset = pfm.get_font_size_offset()
 		pfm.font_sets[identifier].fontSizeOffset = offset
-		engine.create_font(baseIdentifier .. "_small", baseFontSet, fontFeatures, (fontSizes["small"] or 10) +offset, forceReload)
-		engine.create_font(baseIdentifier .. "_medium", baseFontSet, fontFeatures, (fontSizes["medium"] or 12) +offset, forceReload)
-		engine.create_font(baseIdentifier .. "_large", baseFontSet, fontFeatures, (fontSizes["large"] or 20) +offset, forceReload)
+		gui.create_font(baseIdentifier .. "_small", baseFontSet, fontFeatures, (fontSizes["small"] or 10) +offset, forceReload)
+		gui.create_font(baseIdentifier .. "_medium", baseFontSet, fontFeatures, (fontSizes["medium"] or 12) +offset, forceReload)
+		gui.create_font(baseIdentifier .. "_large", baseFontSet, fontFeatures, (fontSizes["large"] or 20) +offset, forceReload)
 	end
 	pfm.font_sets[identifier] = {
 		initialize = initialize_font
@@ -37,7 +37,11 @@ pfm.get_font_sets = function()
 end
 
 pfm.set_active_font_set = function(fontSet)
-	console.run("pfm_font", fontSet)
+	if(pfm.is_valid_font_set(fontSet) == false) then fontSet = gui.get_default_font_set_name() end
+	pfm.initialize_font_set(fontSet)
+	gui.set_font_alias("pfm_small", "pfm_" .. fontSet .. "_small")
+	gui.set_font_alias("pfm_medium", "pfm_" .. fontSet .. "_medium")
+	gui.set_font_alias("pfm_large", "pfm_" .. fontSet .. "_large")
 end
 
 pfm.get_active_font_set = function()
@@ -77,3 +81,5 @@ pfm.register_font_set("dejavu", "dejavu")
 pfm.register_font_set("opensans", "opensans")
 pfm.register_font_set("source-han-sans", "source-han-sans")
 pfm.register_font_set("ubuntu", "ubuntu")
+
+pfm.set_active_font_set(console.get_convar_string("pfm_font"))

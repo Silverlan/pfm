@@ -103,10 +103,10 @@ function Element:InitializeLog(parent)
 	log:SetEditable(false)
 	log:SetSelectable(true)
 
-	engine.create_font(
+	gui.create_font(
 		"chromium_log",
-		engine.get_default_font_set_name(),
-		bit.bor(engine.FONT_FEATURE_FLAG_SANS_BIT, engine.FONT_FEATURE_FLAG_MONO_BIT),
+		gui.get_default_font_set_name(),
+		bit.bor(gui.FONT_FEATURE_FLAG_SANS_BIT, gui.FONT_FEATURE_FLAG_MONO_BIT),
 		12
 	)
 
