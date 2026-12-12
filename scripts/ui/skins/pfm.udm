@@ -61,6 +61,12 @@
 
 			// Alpha
 			ALPHA_SCRIM: 180
+
+			DURATION_FAST: 100
+			DURATION_BASE: 140
+			EASING_STANDARD: "cubic"
+			EASING_MOVE: "cubic"
+			EASING_MOVE_MODE: "inOut"
 		}
 		materials: {
 			"BUTTON" {
@@ -294,6 +300,7 @@
 	".image-icon" {
 		outlineColor: "$COLOR_BORDER"
 		outlineWidth: 1
+		transition: { outlineColor: "$DURATION_FAST" }
 	}
 	".image-icon:hover" {
 		outlineColor: "$COLOR_ACCENT"
@@ -303,6 +310,7 @@
 	}
 	".image-icon__label-container" {
 		backgroundColor: "$COLOR_BG_RAISED"
+		transition: { backgroundColor: "$DURATION_FAST" }
 	}
 	".image-icon:hover .image-icon__label-container" {
 		backgroundColor: "$COLOR_SELECTED_HOVER"
@@ -314,17 +322,39 @@
 	// Buttons
 	".button" {
 		height: 32
+		
+		backgroundColor: "#ffffff"
+		translate: [0, 0]
+		transition: {
+			backgroundColor: "$DURATION_BASE"
+			easing: "$EASING_STANDARD"
+		}
 	}
 	".button__icon" {
 		color: "$COLOR_ICON"
 		alignY: "center"
+
+		transition: { color: "$DURATION_BASE" }
 	}
 	".button__context-trigger" {}
 	".button__text" {
 		alignY: "center"
 	}
-	".button:hover" { backgroundColor: "$COLOR_HOVER" }
-	".button:pressed" { backgroundColor: "$COLOR_PRESSED" }
+	".button:hover" {
+		backgroundColor: "$COLOR_HOVER"
+		transition: {
+			backgroundColor: "$DURATION_FAST"
+			easing: "$EASING_STANDARD"
+		}
+	}
+	".button:pressed" {
+		backgroundColor: "$COLOR_PRESSED"
+		translate: [0, 1]
+		transition: {
+			backgroundColor: 40
+			translate: 40
+		}
+	}
 	".button:disabled" { backgroundColor: "$COLOR_DISABLED_BG" }
 	".button:disabled .button__icon" { color: "$COLOR_DISABLED_BG" }
 	".button--standalone" {
@@ -437,7 +467,9 @@
 	}
 	".scrollbar__slider-bar" {
 		backgroundColor: "$COLOR_BG_RAISED"
+		transition: { backgroundColor: "$DURATION_FAST" }
 	}
+	".scrollbar__slider-bar:hover" { backgroundColor: "$COLOR_SELECTED_HOVER" }
 	".scrollbar__slider-bar--horizontal" {
 		minWidth: 10
 	}
@@ -493,6 +525,8 @@
 			color: "$COLOR_BORDER"
 			cornerRadii: [9, 9, 9, 9]
 		}
+
+		transition: { backgroundColor: "$DURATION_BASE" }
 	}
 	".toggle-option__knob" {
 		width: 14
@@ -500,6 +534,12 @@
 		background: {
 			color: "$STYLE_TEXT_INVERSE"
 			cornerRadii: [7, 7, 7, 7]
+		}
+
+		transition: {
+			position: "$DURATION_BASE"
+			easing: "$EASING_MOVE"
+			easingMode: "$EASING_MOVE_MODE"
 		}
 	}
 	".toggle-option:hover .toggle-option__track" {
@@ -725,6 +765,11 @@
 			borderColor: "$COLOR_BORDER_SUBTLE"
 			cornerRadii: [4, 4, 4, 4]
 		}
+		transition: {
+			backgroundColor: "$DURATION_BASE"
+			borderColor: "$DURATION_BASE"
+			easing: "$EASING_STANDARD"
+		}
 	}
 	".text-entry__content-area" {
 		width: "100%"
@@ -801,6 +846,7 @@
 			borderColor: "$COLOR_BORDER_SUBTLE"
 			cornerRadii: [4, 4, 4, 4]
 		}
+		transition: { borderColor: "$DURATION_BASE" }
 	}
 	".slider:hover" {
 		background: {
@@ -867,11 +913,19 @@
 	}
 	".resizer" {
 		backgroundColor: "$COLOR_BG_RAISED"
+		transition: {
+			backgroundColor: 120
+			delay: 80
+		}
 	}
 	".resizer-handle" {
 		color: "$COLOR_BORDER"
 		alignX: "center"
 		alignY: "center"
+		transition: {
+			color: 120
+			delay: 80
+		}
 	}
 	".resizer:hover" {
 		backgroundColor: "$COLOR_SELECTED_HOVER"
