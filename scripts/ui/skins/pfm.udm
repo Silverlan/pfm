@@ -324,7 +324,6 @@
 		height: 32
 		
 		backgroundColor: "#ffffff"
-		translate: [0, 0]
 		transition: {
 			backgroundColor: "$DURATION_BASE"
 			easing: "$EASING_STANDARD"
@@ -349,11 +348,7 @@
 	}
 	".button:pressed" {
 		backgroundColor: "$COLOR_PRESSED"
-		translate: [0, 1]
-		transition: {
-			backgroundColor: 40
-			translate: 40
-		}
+		transition: { backgroundColor: 40 }
 	}
 	".button:disabled" { backgroundColor: "$COLOR_DISABLED_BG" }
 	".button:disabled .button__icon" { color: "$COLOR_DISABLED_BG" }
