@@ -49,25 +49,14 @@ function Element:OnInitialize()
 	self.m_mode = Element.VIEW_MODE_ICON
 
 	if self.m_externalAssetsEnabled ~= false then
-		local elShowExternalAssets, wrapper = p:AddDropDownMenu(
-			gui.Loc("pfm_show_external_assets"),
-			"show_external_assets",
-			{
-				{ "0", gui.Loc("no") },
-				{ "1", gui.Loc("yes") },
-			},
-			console.get_convar_bool("pfm_show_external_assets") and "1" or "0",
-			function()
-				local b = toboolean(
-					self.m_elShowExternalAssets:GetOptionValue(self.m_elShowExternalAssets:GetSelectedOption())
-				)
-				console.run("pfm_show_external_assets", b and "1" or "0")
+		local elShowExternalAssets, wrapper = p:AddToggleControl(gui.Loc("pfm_show_external_assets"), "show_external_assets", console.get_convar_bool("pfm_show_external_assets"), function(el, checked)
+			local b = checked
+			console.run("pfm_show_external_assets", b and "1" or "0")
 
-				self.m_explorer:SetShowExternalAssets(b)
-			end
-		)
+			self.m_explorer:SetShowExternalAssets(b)
+		end)
 		self.m_cbShowExternalAssets = console.add_change_callback("pfm_show_external_assets", function(old, new)
-			elShowExternalAssets:SelectOption(new and "1" or "0")
+			elShowExternalAssets:SetChecked(new)
 		end)
 		self.m_elShowExternalAssets = elShowExternalAssets
 		self.m_elShowExternalAssetsWrapper = wrapper
