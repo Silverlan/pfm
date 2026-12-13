@@ -62,6 +62,7 @@ function gui.PFMCoreViewportBase:InitializeSettings(parent)
 		end
 		self:SetRtViewportRenderer(renderer)
 	end)
+	self.m_ctrlRt = ctrlRt
 
 	local options = {
 		{ "auto", "Auto" },
@@ -206,8 +207,8 @@ function gui.PFMCoreViewportBase:InitializeSettings(parent)
 	end)
 
 	self.m_refreshRtView = p:AddButton(gui.Loc("pfm_refresh_rt_view"), "refresh_rt_view", function()
-		self.m_ctrlRt:SelectOption(0)
-		self.m_ctrlRt:SelectOption(1)
+		self.m_ctrlRt:SetChecked(false)
+		self.m_ctrlRt:SetChecked(true)
 	end)
 	self.m_refreshRtView:SetHeight(26)
 	self.m_refreshRtView:SetVisible(false)

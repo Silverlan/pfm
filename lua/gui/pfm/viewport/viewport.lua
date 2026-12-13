@@ -154,7 +154,7 @@ function gui.PFMCoreViewportBase:GetRealtimeRaytracedViewport()
 	return self.m_rtViewport
 end
 function gui.PFMCoreViewportBase:StopLiveRaytracing()
-	self.m_ctrlRt:SelectOption(0)
+	self.m_ctrlRt:SetChecked(false)
 end
 function gui.PFMCoreViewportBase:UpdateRenderSettings()
 	local pfm = pfm.get_project_manager()
