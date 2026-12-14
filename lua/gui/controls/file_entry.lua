@@ -2,21 +2,26 @@
 -- SPDX-License-Identifier: MIT
 
 util.register_class("gui.FileEntry", gui.Base)
-
-function gui.FileEntry:__init()
-	gui.Base.__init(self)
-end
 function gui.FileEntry:OnInitialize()
 	gui.Base.OnInitialize(self)
 
 	self:ApplySize(256, 28)
+	self:AddStyleClass("file-entry")
+	self.m_contents = gui.create_hbox(self)
+		:AddStyleClass("file-entry__content-area")
 
-	local browseButton = gui.create("WIButton", self)
-	browseButton:SetName("browse_button")
-	browseButton:SetText("...")
-	browseButton:SetX(self:GetWidth() - browseButton:GetWidth())
-	browseButton:SetHeight(self:GetHeight())
-	browseButton:SetAnchor(1, 0, 1, 1)
+	local textEntry = gui.create("WITextEntry", self.m_contents)
+		:SetName("entry_field")
+		:AddStyleClass("file-entry__text-entry")
+	textEntry:AddCallback("OnTextEntered", function(el)
+		self:SetValue(el:GetText())
+	end)
+	self.m_textEntry = textEntry
+
+	local browseButton = gui.create("WIButton", self.m_contents)
+		:SetName("browse_button")
+		:AddStyleClass("file-entry__browse-button")
+		:SetText("...")
 	browseButton:AddCallback("OnPressed", function()
 		if self.m_fBrowseHandler ~= nil then
 			self.m_fBrowseHandler(function(result)
@@ -26,16 +31,6 @@ function gui.FileEntry:OnInitialize()
 		return util.EVENT_REPLY_HANDLED
 	end)
 	self.m_browseButton = browseButton
-
-	local textEntry = gui.create("WITextEntry", self)
-	textEntry:SetName("entry_field")
-	textEntry:SetHeight(self:GetHeight())
-	textEntry:SetWidth(browseButton:GetX() - 5)
-	textEntry:SetAnchor(0, 0, 1, 1)
-	textEntry:AddCallback("OnTextEntered", function(el)
-		self:SetValue(el:GetText())
-	end)
-	self.m_textEntry = textEntry
 end
 function gui.FileEntry:SetValue(value)
 	self.m_textEntry:SetText(value)

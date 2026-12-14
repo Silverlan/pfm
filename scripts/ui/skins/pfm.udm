@@ -638,8 +638,12 @@
 	".input-field__control-container .text-entry" {
 		flex: 1 // fill width
 	}
+	".input-field__control-container .file-entry" {
+		flex: 1 // fill width
+	}
 	".input-field .dropdown-menu" { height: "100%" }
 	".input-field .text-entry" { height: "100%" }
+	".input-field .file-entry" { height: "100%" }
 	".input-control-panel" {
 		width: "100%"
 		// backgroundColor: "$COLOR_BORDER"
@@ -805,6 +809,19 @@
 	}
 	".text-selection" {
 		backgroundColor: "$COLOR_ACCENT_SUBTLE"
+	}
+
+	// File entry
+	".file-entry__content-area" {
+		width: "100%"
+		height: "100%"
+	}
+	".file-entry__text-entry" {
+		height: "100%"
+		flex: 1
+	}
+	".file-entry__browse-button" {
+		
 	}
 
 	// Drop-down menu
