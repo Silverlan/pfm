@@ -54,12 +54,11 @@ pfm.register_component_action(
 		util.remove(actionData.baker)
 
 		local baker = add_baker("reflection_probe", pfm.ReflectionProbeBaker, actorData, entActor)
-		local el = gui.create("bake_button", controls)
-		el:SetName("bake_reflection_probe")
-		el:SetBakeText(locale.get_text("pfm_bake_reflection_probe"))
-		el:SetBaker(baker)
-		actionData.baker = el
-		return el
+		local bt = controls:AddButton(pfm.LocStr("pfm_bake_reflection_probe"), "bake_reflection_probe", nil, "bake_button")
+		bt:SetBakeText(locale.get_text("pfm_bake_reflection_probe"))
+		bt:SetBaker(baker)
+		actionData.baker = bt
+		return bt
 	end
 )
 pfm.register_component_action(
@@ -71,15 +70,11 @@ pfm.register_component_action(
 			actionData.windowHandle:Close()
 		end
 		util.remove(actionData.windowHandle)
-		local bt = gui.create("pfm_action_button", controls)
-		bt:SetName("view_reflection_probe")
-		bt:SetText(locale.get_text("pfm_view_reflection_probe"))
-		bt:AddCallback("OnPressed", function()
+		return controls:AddButton(pfm.LocStr("pfm_view_reflection_probe"), "view_reflection_probe", function()
 			pfm.util.open_reflection_probe_view_window(entActor, function(windowHandle, contents, controls)
 				actionData.windowHandle = windowHandle
 			end)
-		end)
-		return bt
+		end, "pfm_action_button")
 	end
 )
 
@@ -99,11 +94,11 @@ pfm.register_component_action(
 		util.remove(actionData.baker)
 
 		local baker = add_baker("uv", pfm.UvBaker, actorData, entActor)
-		local el = gui.create("bake_button", controls)
-		el:SetBakeText(locale.get_text("pfm_bake_uvs"))
-		el:SetBaker(baker)
-		actionData.baker = el
-		return el
+		local bt = controls:AddButton(pfm.LocStr("pfm_bake_uvs"), "bake_uvs", nil, "bake_button")
+		bt:SetBakeText(locale.get_text("pfm_bake_reflection_probe"))
+		bt:SetBaker(baker)
+		actionData.baker = bt
+		return bt
 	end
 )
 
@@ -116,12 +111,11 @@ pfm.register_component_action(
 		util.remove(actionData.baker)
 
 		local baker = add_baker("lightmap", pfm.LightmapBaker, actorData, entActor)
-		local el = gui.create("bake_button", controls)
-		el:SetName("bake_lightmaps")
-		el:SetBakeText(locale.get_text("pfm_bake_lightmaps"))
-		el:SetBaker(baker)
-		actionData.baker = el
-		return el
+		local bt = controls:AddButton(pfm.LocStr("pfm_bake_lightmaps"), "bake_lightmaps", nil, "bake_button")
+		bt:SetBakeText(locale.get_text("pfm_bake_reflection_probe"))
+		bt:SetBaker(baker)
+		actionData.baker = bt
+		return bt
 	end
 )
 
@@ -136,12 +130,11 @@ pfm.register_component_action(
 		local baker = add_baker("lightmap_render_job", pfm.LightmapBaker, actorData, entActor)
 		baker:SetGenerateRenderJob(true)
 
-		local el = gui.create("bake_button", controls)
-		el:SetName("create_lightmap_render_job")
-		el:SetBakeText(locale.get_text("pfm_generate_render_job"))
-		el:SetBaker(baker)
-		actionData.baker = el
-		return el
+		local bt = controls:AddButton(pfm.LocStr("pfm_generate_render_job"), "create_lightmap_render_job", nil, "bake_button")
+		bt:SetBakeText(locale.get_text("pfm_bake_reflection_probe"))
+		bt:SetBaker(baker)
+		actionData.baker = bt
+		return bt
 	end
 )
 
@@ -163,9 +156,7 @@ pfm.register_component_action(
 	"pfm_import_direct",
 	"import_direct_lightmap",
 	function(controls, actorData, entActor, actionData)
-		local bt = gui.create("pfm_action_button", controls)
-		bt:SetText(locale.get_text("pfm_import_direct_lightmap"))
-		bt:AddCallback("OnPressed", function()
+		return controls:AddButton(pfm.LocStr("pfm_import_direct_lightmap"), "import_direct_lightmap", function()
 			local c = entActor:GetComponent(ents.COMPONENT_PFM_BAKED_LIGHTING)
 			if c ~= nil then
 				local dialogue = pfm.create_file_open_dialog(function(pDialog, fileName)
@@ -179,8 +170,7 @@ pfm.register_component_action(
 				dialogue:SetExtensions(asset.get_supported_extensions(asset.TYPE_TEXTURE))
 				dialogue:Update()
 			end
-		end)
-		return bt
+		end, "pfm_action_button")
 	end
 )
 
@@ -190,9 +180,7 @@ pfm.register_component_action(
 	"pfm_import_indirect",
 	"import_indirect_lightmap",
 	function(controls, actorData, entActor, actionData)
-		local bt = gui.create("pfm_action_button", controls)
-		bt:SetText(locale.get_text("pfm_import_indirect_lightmap"))
-		bt:AddCallback("OnPressed", function()
+		return controls:AddButton(pfm.LocStr("pfm_import_indirect_lightmap"), "import_indirect_lightmap", function()
 			local c = entActor:GetComponent(ents.COMPONENT_PFM_BAKED_LIGHTING)
 			if c ~= nil then
 				local dialogue = pfm.create_file_open_dialog(function(pDialog, fileName)
@@ -206,8 +194,7 @@ pfm.register_component_action(
 				dialogue:SetExtensions(asset.get_supported_extensions(asset.TYPE_TEXTURE))
 				dialogue:Update()
 			end
-		end)
-		return bt
+		end, "pfm_action_button")
 	end
 )
 
@@ -217,10 +204,7 @@ pfm.register_component_action(
 	"pfm_import_render_tool",
 	"import_render_tool_lightmaps",
 	function(controls, actorData, entActor, actionData)
-		local bt = gui.create("pfm_action_button", controls)
-		bt:SetName("import_lightmaps")
-		bt:SetText(locale.get_text("pfm_import_render_tool_lightmaps"))
-		bt:AddCallback("OnPressed", function()
+		return controls:AddButton(pfm.LocStr("pfm_import_render_tool_lightmaps"), "import_lightmaps", function()
 			local c = entActor:GetComponent(ents.COMPONENT_PFM_BAKED_LIGHTING)
 			if c ~= nil then
 				local basePath = "render/lightmaps/"
@@ -245,8 +229,7 @@ pfm.register_component_action(
 				update_directional_lightmaps(c)
 			end
 			return util.EVENT_REPLY_HANDLED
-		end)
-		return bt
+		end, "pfm_action_button")
 	end
 )
 
@@ -261,14 +244,12 @@ pfm.register_component_action(
 			actionData.windowHandle:Close()
 		end
 		util.remove(actionData.windowHandle)
-		local bt = gui.create("pfm_action_button", controls)
-		bt:SetText(locale.get_text("pfm_view_lightmap_atlas"))
-		bt:AddCallback("OnPressed", function()
+
+		return controls:AddButton(pfm.LocStr("pfm_view_lightmap_atlas"), "view_lightmap_atlas", function()
 			debug.open_lightmap_atlas_view(entActor, function(windowHandle, contents, controls)
 				actionData.windowHandle = windowHandle
 			end)
-		end)
-		return bt
+		end, "pfm_action_button")
 	end
 )
 
@@ -338,7 +319,7 @@ pfm.register_component_action(
 			table.insert(options, { tostring(i - 1), preset.name })
 		end
 		el, wrapper = controls:AddDropDownMenu(
-			locale.get_text("pfm_cycles_quality_preset"),
+			pfm.LocStr("pfm_cycles_quality_preset"),
 			"bake_preset_quality",
 			options,
 			0,
@@ -372,9 +353,7 @@ pfm.register_component_action(
 	"pfm_carve",
 	"carve",
 	function(controls, actorData, entActor, actionData)
-		local bt = gui.create("pfm_action_button", controls)
-		bt:SetText(locale.get_text("pfm_carve"))
-		bt:AddCallback("OnPressed", function()
+		return controls:AddButton(pfm.LocStr("pfm_carve"), "carve", function()
 			if util.is_valid(entActor) == false then
 				return
 			end
@@ -391,8 +370,7 @@ pfm.register_component_action(
 					end
 				end
 			)
-		end)
-		return bt
+		end, "pfm_action_button")
 	end
 )
 
@@ -401,9 +379,7 @@ pfm.register_component_action(
 	"pfm_remove_outside_actors",
 	"remove_outside",
 	function(controls, actorData, entActor, actionData)
-		local bt = gui.create("pfm_action_button", controls)
-		bt:SetText(locale.get_text("pfm_remove_outside"))
-		bt:AddCallback("OnPressed", function()
+		return controls:AddButton(pfm.LocStr("pfm_remove_outside"), "remove_outside", function()
 			local tRemove = {}
 			if ents.COMPONENT_PFM_REGION_CARVE_TARGET ~= nil then
 				for ent, c in ents.citerator(ents.COMPONENT_PFM_REGION_CARVE_TARGET) do
@@ -416,8 +392,7 @@ pfm.register_component_action(
 			if util.is_valid(actorEditor) then
 				actorEditor:RemoveActors(tRemove)
 			end
-		end)
-		return bt
+		end, "pfm_action_button")
 	end
 )
 
@@ -428,9 +403,7 @@ pfm.register_component_action(
 	"pfm_vr_identify_device",
 	"vr_identify_device",
 	function(controls, actorData, entActor, actionData)
-		local bt = gui.create("pfm_action_button", controls)
-		bt:SetText(locale.get_text("vr_identify_device"))
-		bt:AddCallback("OnPressed", function()
+		return controls:AddButton(pfm.LocStr("vr_identify_device"), "vr_identify_device", function()
 			if util.is_valid(entActor) == false then
 				return
 			end
@@ -439,8 +412,7 @@ pfm.register_component_action(
 			if tdC ~= nil then
 				tdC:TriggerHapticPulse()
 			end
-		end)
-		return bt
+		end, "pfm_action_button")
 	end
 )
 
@@ -449,9 +421,7 @@ pfm.register_component_action(
 	"pfm_start_recording",
 	"vr_start_recording",
 	function(controls, actorData, entActor, actionData)
-		local bt = gui.create("pfm_action_button", controls)
-		bt:SetText(locale.get_text("vr_start_recording"))
-		bt:AddCallback("OnPressed", function()
+		return controls:AddButton(pfm.LocStr("vr_start_recording"), "vr_start_recording", function()
 			if util.is_valid(entActor) == false then
 				return
 			end
@@ -459,8 +429,7 @@ pfm.register_component_action(
 			if c ~= nil then
 				c:StartRecording()
 			end
-		end)
-		return bt
+		end, "pfm_action_button")
 	end
 )
 
@@ -469,9 +438,7 @@ pfm.register_component_action(
 	"pfm_stop_recording",
 	"vr_stop_recording",
 	function(controls, actorData, entActor, actionData)
-		local bt = gui.create("pfm_action_button", controls)
-		bt:SetText(locale.get_text("vr_stop_recording"))
-		bt:AddCallback("OnPressed", function()
+		return controls:AddButton(pfm.LocStr("vr_stop_recording"), "vr_stop_recording", function()
 			if util.is_valid(entActor) == false then
 				return
 			end
@@ -479,8 +446,7 @@ pfm.register_component_action(
 			if c ~= nil then
 				c:EndRecording()
 			end
-		end)
-		return bt
+		end, "pfm_action_button")
 	end
 )
 
@@ -504,14 +470,12 @@ pfm.register_component_action(
 			actionData.windowHandle:Close()
 		end
 		util.remove(actionData.windowHandle)
-		local bt = gui.create("pfm_action_button", controls)
-		bt:SetText(locale.get_text("pfm_view_bloom_map"))
-		bt:AddCallback("OnPressed", function()
+
+		return controls:AddButton(pfm.LocStr("pfm_view_bloom_map"), "view_bloom_map", function()
 			view_bloom_map(entActor, function(windowHandle, contents, controls)
 				actionData.windowHandle = windowHandle
 			end)
-		end)
-		return bt
+		end, "pfm_action_button")
 	end
 )
 
@@ -522,9 +486,7 @@ pfm.register_component_action(
 	"pfm_lua_script_execute",
 	"execute_lua_script",
 	function(controls, actorData, entActor, actionData)
-		local bt = gui.create("pfm_action_button", controls)
-		bt:SetText(locale.get_text("execute"))
-		bt:AddCallback("OnPressed", function()
+		return controls:AddButton(pfm.LocStr("execute"), "execute_lua_script", function()
 			if util.is_valid(entActor) == false then
 				return
 			end
@@ -532,7 +494,6 @@ pfm.register_component_action(
 			if c ~= nil then
 				c:Execute()
 			end
-		end)
-		return bt
+		end, "pfm_action_button")
 	end
 )

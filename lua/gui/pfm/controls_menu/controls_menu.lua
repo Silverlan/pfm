@@ -299,8 +299,8 @@ function gui.PFMControlsMenu:AddColorField(name, identifier, defaultOption, onCh
 	end)
 	return colorEntry, colorEntryWrapper, c
 end
-function gui.PFMControlsMenu:AddButton(name, identifier, onPress)
-	local bt = gui.create("pfm_button")
+function gui.PFMControlsMenu:AddButton(name, identifier, onPress, class)
+	local bt = gui.create(class or "pfm_button")
 	local c = self:AddContainer(bt)
 	apply_text(bt, name)
 	bt:ScheduleUpdate()
