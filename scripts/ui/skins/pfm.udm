@@ -484,6 +484,11 @@
 	".menu-bar__content-area" {
 		backgroundColor: "$COLOR_BG_RAISED"
 	}
+	".menu-bar__info-content-area" {
+		alignItems: "center"
+		height: "100%"
+		paddingRight: 8
+	}
 	".menu-item" {
 		height: 24
 		backgroundColor: "$COLOR_BG_RAISED"

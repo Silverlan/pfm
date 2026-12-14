@@ -30,6 +30,7 @@ function Element:AddVersionInfo(identifier, version, gitInfoPath)
 	local pMenuBarContents = self:GetMenuBar():GetContents()
 
 	local elRightContents = gui.create_hbox(pMenuBarContents)
+		:AddStyleClass("menu-bar__info-content-area")
 	self.m_menuBarRightContents = elRightContents
 
 	-- Version Info
