@@ -632,18 +632,14 @@
 		paddingLeft: 5
 		alignItems: "center"
 	}
-	".input-field__control-container .dropdown-menu" {
-		flex: 1 // fill width
-	}
-	".input-field__control-container .text-entry" {
-		flex: 1 // fill width
-	}
-	".input-field__control-container .file-entry" {
-		flex: 1 // fill width
-	}
+	".input-field__control-container .dropdown-menu" { flex: 1 }
+	".input-field__control-container .text-entry" { flex: 1 }
+	".input-field__control-container .file-entry" { flex: 1 }
+	".input-field__control-container .color-entry" { flex: 1 }
 	".input-field .dropdown-menu" { height: "100%" }
 	".input-field .text-entry" { height: "100%" }
 	".input-field .file-entry" { height: "100%" }
+	".input-field .color-entry" { height: "100%" }
 	".input-control-panel" {
 		width: "100%"
 		// backgroundColor: "$COLOR_BORDER"
@@ -820,8 +816,55 @@
 		height: "100%"
 		flex: 1
 	}
-	".file-entry__browse-button" {
-		
+	".file-entry__browse-button" {}
+
+	// Color entry
+	".color-entry" {
+		height: "$CONTROL_HEIGHT"
+		cursor: "hand"
+		background: {
+			color: "$COLOR_BG_INSET"
+			borderThickness: 1
+			borderColor: "$COLOR_BORDER_SUBTLE"
+			cornerRadii: [4, 4, 4, 4]
+		}
+		transition: {
+			backgroundColor: "$DURATION_BASE"
+			borderColor: "$DURATION_BASE"
+			easing: "$EASING_STANDARD"
+		}
+	}
+	".color-entry:hover" {
+		background: {
+			color: "$COLOR_BG_INSET"
+			borderThickness: 1
+			borderColor: "$COLOR_BORDER"
+			cornerRadii: [4, 4, 4, 4]
+		}
+	}
+	".color-entry--open" {
+		background: {
+			color: "$COLOR_BG_INPUT"
+			borderThickness: 1
+			borderColor: "$COLOR_BORDER_FOCUS"
+			cornerRadii: [4, 4, 4, 4]
+		}
+	}
+	".color-entry__content-area" {
+		width: "100%"
+		height: "100%"
+		alignItems: "center"
+		paddingX: 8
+		spacing: 8
+	}
+	".color-entry__swatch" {
+		width: 18
+		height: 18
+		outlineWidth: 1
+		outlineColor: "$COLOR_BORDER"
+	}
+	".color-entry__text" {
+		color: "$COLOR_TEXT_MUTED"
 	}
 
 	// Drop-down menu

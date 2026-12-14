@@ -7,15 +7,35 @@ util.register_class("gui.PFMColorEntry", gui.Base)
 function gui.PFMColorEntry:OnInitialize()
 	gui.Base.OnInitialize(self)
 
-	self:ApplySize(128, 24)
-	local bg = gui.create("WIRect", self, 0, 0, self:GetWidth(), self:GetHeight(), 0, 0, 1, 1)
-	self.m_rect = bg
-	bg:GetColorProperty():Link(self:GetColorProperty())
+	self:ApplySize(128, 32)
+	self:AddStyleClass("color-entry")
+
+	local contents = gui.create_hbox(self)
+		:SetSize(self:GetWidth(), self:GetHeight())
+		:AddStyleClass("color-entry__content-area")
+
+	self.m_swatch = gui.create("WIRect", contents):AddStyleClass("color-entry__swatch")
+	self.m_swatch:GetColorProperty():Link(self:GetColorProperty())
+	self.m_text = gui.create("WIText", contents):AddStyleClass("color-entry__text")
+
 	self:SetColor(Color.White)
 
 	self:SetMouseInputEnabled(true)
 end
+function gui.PFMColorEntry:UpdateText()
+	if util.is_valid(self.m_text) == false then return end
+	local c = self:GetColor()
+	self.m_text:SetText(string.format("#%02X%02X%02X", c.r, c.g, c.b))
+end
+function gui.PFMColorEntry:SetOpen(open)
+	self:RemoveStyleClass("color-entry--open")
+	if(open) then
+		self:AddStyleClass("color-entry--open")
+	end
+	self:RefreshSkin()
+end
 function gui.PFMColorEntry:OnRemove()
+	self.m_removing = true
 	if util.is_valid(self.m_colorSelectorWrapper) then
 		self.m_colorSelectorWrapper:Remove()
 	end
@@ -36,6 +56,11 @@ function gui.PFMColorEntry:OpenColorSelector()
 		return util.EVENT_REPLY_HANDLED
 	end)
 	self.m_colorSelectorWrapper = elWrapper
+
+	self:SetOpen(true)
+	elWrapper:AddCallback("OnRemove", function()
+		if util.is_valid(self) and not self.m_removing then self:SetOpen(false) end
+	end)
 
 	local el = gui.create("pfm_color_selector", elWrapper)
 	local parent = el:GetParent()
@@ -62,6 +87,7 @@ function gui.PFMColorEntry:OpenColorSelector()
 	el:AddCallback("OnColorChanged", function()
 		local color = el:GetSelectedColorRGB()
 		self:SetColor(color)
+		self:UpdateText()
 	end)
 	colorWheel:InjectMouseInput(colorWheel:GetCursorPos(), input.MOUSE_BUTTON_LEFT, input.STATE_PRESS, input.MOD_NONE)
 	--[[el:SetCursorMovementCheckEnabled(true)
@@ -72,7 +98,6 @@ function gui.PFMColorEntry:OpenColorSelector()
 			end
 		end
 	end)]]
-	return fileDialog
 end
 function gui.PFMColorEntry:GetValue()
 	return self:GetColor()
