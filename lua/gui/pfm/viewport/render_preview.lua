@@ -419,11 +419,12 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 	gui.PFMBaseViewport.InitializeSettings(self, parent)
 	local p = self.m_settingsBox
 
+	local generalMenu = p:AddCollapsibleSubMenu(gui.Loc("pfm_general"), "general")
 	-- Preset
 	local settings = tool.get_filmmaker():GetSettings()
 	settings = (settings ~= nil) and settings:GetRenderSettings()
 		or udm.create_property_from_schema(pfm.udm.SCHEMA, "RenderSettings")
-	local ctrl, wrapper = p:AddDropDownMenu(gui.Loc("preset"), "preset", {
+	local ctrl, wrapper = generalMenu:AddDropDownMenu(gui.Loc("preset"), "preset", {
 		{ "standard", gui.Loc("pfm_rt_preset_standard") },
 		-- {"cinematic",gui.Loc("pfm_rt_preset_cinematic")},
 		{ "vr", gui.Loc("pfm_rt_preset_vr") },
@@ -441,7 +442,7 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 			rendererInfo:GetName(),
 		})
 	end
-	ctrl, wrapper = p:AddDropDownMenu(
+	ctrl, wrapper = generalMenu:AddDropDownMenu(
 		gui.Loc("pfm_render_engine"),
 		"render_engine",
 		rendererOptions,
@@ -462,10 +463,10 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 	)
 	self.m_ctrlRenderEngine = ctrl
 	wrapper:SetTooltip(gui.Loc("pfm_render_setting_render_engine"))
-	p:LinkToUDMProperty("render_engine", settings, "renderEngine")
+	generalMenu:LinkToUDMProperty("render_engine", settings, "renderEngine")
 
 	-- Render Mode
-	ctrl, wrapper = p:AddDropDownMenu(gui.Loc("pfm_render_mode"), "render_mode", {
+	ctrl, wrapper = generalMenu:AddDropDownMenu(gui.Loc("pfm_render_mode"), "render_mode", {
 		{
 			tostring(pfm.RaytracingRenderJob.Settings.RENDER_MODE_COMBINED),
 			gui.Loc("pfm_cycles_bake_type_combined"),
@@ -514,13 +515,13 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 	}, tostring(settings:GetMode()))
 	self.m_ctrlRenderMode = ctrl
 	wrapper:SetTooltip(gui.Loc("pfm_render_setting_render_mode"))
-	p:LinkToUDMProperty("render_mode", settings, "mode")
+	generalMenu:LinkToUDMProperty("render_mode", settings, "mode")
 	if tool.get_filmmaker():IsDeveloperModeEnabled() == false then
-		p:SetControlVisible("render_mode", false)
+		generalMenu:SetControlVisible("render_mode", false)
 	end
 
 	-- Camera type
-	ctrl, wrapper = p:AddDropDownMenu(
+	ctrl, wrapper = generalMenu:AddDropDownMenu(
 		gui.Loc("pfm_cycles_cam_type"),
 		"cam_type",
 		{
@@ -539,17 +540,17 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 		},
 		tostring(settings:GetCameraType()),
 		function(camType, idx)
-			p:SetControlVisible("panorama_type", idx == pfm.RaytracingRenderJob.Settings.CAM_TYPE_PANORAMA)
-			p:SetControlVisible("panorama_range", idx == pfm.RaytracingRenderJob.Settings.CAM_TYPE_PANORAMA)
-			p:SetControlVisible("equirect_mode", idx == pfm.RaytracingRenderJob.Settings.CAM_TYPE_PANORAMA)
+			generalMenu:SetControlVisible("panorama_type", idx == pfm.RaytracingRenderJob.Settings.CAM_TYPE_PANORAMA)
+			generalMenu:SetControlVisible("panorama_range", idx == pfm.RaytracingRenderJob.Settings.CAM_TYPE_PANORAMA)
+			generalMenu:SetControlVisible("equirect_mode", idx == pfm.RaytracingRenderJob.Settings.CAM_TYPE_PANORAMA)
 			self:UpdateVROptions()
 		end
 	)
 	self.m_ctrlCamType = ctrl
 	wrapper:SetTooltip(gui.Loc("pfm_render_setting_cam_type"))
-	p:LinkToUDMProperty("cam_type", settings, "cameraType")
+	generalMenu:LinkToUDMProperty("cam_type", settings, "cameraType")
 
-	ctrl, wrapper = p:AddDropDownMenu(
+	ctrl, wrapper = generalMenu:AddDropDownMenu(
 		gui.Loc("pfm_cycles_cam_panorama"),
 		"panorama_type",
 		{
@@ -581,10 +582,10 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 	)
 	self.m_ctrlPanoramaType = ctrl
 	wrapper:SetTooltip(gui.Loc("pfm_render_setting_panorama_type"))
-	p:LinkToUDMProperty("panorama_type", settings, "panoramaType")
-	p:SetControlVisible("panorama_type", false)
+	generalMenu:LinkToUDMProperty("panorama_type", settings, "panoramaType")
+	generalMenu:SetControlVisible("panorama_type", false)
 
-	ctrl, wrapper = p:AddDropDownMenu(
+	ctrl, wrapper = generalMenu:AddDropDownMenu(
 		gui.Loc("pfm_cycles_cam_equirect_mode"),
 		"equirect_mode",
 		{
@@ -598,14 +599,14 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 	)
 	self.m_ctrlEquirectMode = ctrl
 	wrapper:SetTooltip(gui.Loc("pfm_render_setting_equirect_mode"))
-	p:LinkToUDMProperty("equirect_mode", settings, "stereoscopic", function(value)
+	generalMenu:LinkToUDMProperty("equirect_mode", settings, "stereoscopic", function(value)
 		return (value == "stereo") and true or false
 	end, function(value)
 		return value and "stereo" or "mono"
 	end)
-	p:SetControlVisible("equirect_mode", false)
+	generalMenu:SetControlVisible("equirect_mode", false)
 
-	ctrl, wrapper = p:AddDropDownMenu(
+	ctrl, wrapper = generalMenu:AddDropDownMenu(
 		gui.Loc("pfm_cycles_preview_mode"),
 		"preview_mode",
 		{
@@ -626,18 +627,18 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 	)
 	self.m_ctrlPreviewMode = ctrl
 	wrapper:SetTooltip(gui.Loc("pfm_render_setting_preview_mode"))
-	p:LinkToUDMProperty("preview_mode", settings, "viewportMode")
-	p:SetControlVisible("preview_mode", false)
+	generalMenu:LinkToUDMProperty("preview_mode", settings, "viewportMode")
+	generalMenu:SetControlVisible("preview_mode", false)
 
 	-- Horizontal panorama range
-	ctrl, wrapper = p:AddDropDownMenu(gui.Loc("pfm_cycles_cam_panorama_range"), "panorama_range", {
+	ctrl, wrapper = generalMenu:AddDropDownMenu(gui.Loc("pfm_cycles_cam_panorama_range"), "panorama_range", {
 		{ tostring(360), gui.Loc("pfm_cycles_degrees", { 360 }) },
 		{ tostring(180), gui.Loc("pfm_cycles_degrees", { 180 }) },
 	}, tostring(settings:GetPanoramaRange()))
 	self.m_ctrlPanoramaRange = ctrl
 	wrapper:SetTooltip(gui.Loc("pfm_render_setting_panorama_range"))
-	p:LinkToUDMProperty("panorama_range", settings, "panoramaRange")
-	p:SetControlVisible("panorama_range", false)
+	generalMenu:LinkToUDMProperty("panorama_range", settings, "panoramaRange")
+	generalMenu:SetControlVisible("panorama_range", false)
 
 	-- Quality preset
 	local presets = {
@@ -683,12 +684,24 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 	end
 
 	local qualityPreset, wrapper =
-		p:AddDropDownMenu(gui.Loc("pfm_cycles_quality_preset"), "quality_preset", options, 0)
+		generalMenu:AddDropDownMenu(gui.Loc("pfm_cycles_quality_preset"), "quality_preset", options, 0)
 	wrapper:SetTooltip(gui.Loc("pfm_render_setting_quality_preset"))
 
 	-- Resolution
 	local skipResolutionAttrCallbacks = false
-	local ctrlResolution, ctrlResolutionWrapper = p:AddDropDownMenu(
+	local function onResolutionChanged()
+		local width, height = self:GetResolution()
+		skipResolutionAttrCallbacks = true
+		settings:SetWidth(width)
+		settings:SetHeight(height)
+		skipResolutionAttrCallbacks = false
+	end
+	local ctrlCustomWidth
+	local ctrlCustomWidthWrapper
+	local ctrlCustomHeight
+	local ctrlCustomHeightWrapper
+	local ctrlResolution
+	ctrlResolution, ctrlResolutionWrapper = generalMenu:AddDropDownMenu(
 		gui.Loc("pfm_resolution"),
 		"resolution",
 		{
@@ -698,18 +711,45 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 			{ "2048x1080", gui.Loc("pfm_resolution_2k") },
 			{ "3840x2160", gui.Loc("pfm_resolution_4k") },
 			{ "7680x4320", gui.Loc("pfm_resolution_8k") },
+			{ "custom", gui.Loc("custom") }
 		},
 		0,
 		function()
-			local width, height = self:GetResolution()
-			skipResolutionAttrCallbacks = true
-			settings:SetWidth(width)
-			settings:SetHeight(height)
-			skipResolutionAttrCallbacks = false
+			onResolutionChanged()
+			local selectedOption = self.m_ctrlResolution:GetSelectedOption()
+			local resolution = self.m_ctrlResolution:GetOptionValue(selectedOption)
+			local custom = (resolution == "custom")
+			ctrlCustomWidthWrapper:SetVisible(custom)
+			ctrlCustomHeightWrapper:SetVisible(custom)
 		end
 	)
 	self.m_ctrlResolution = ctrlResolution
 	ctrlResolutionWrapper:SetTooltip(gui.Loc("pfm_render_setting_resolution"))
+
+	ctrlCustomWidth, ctrlCustomWidthWrapper = generalMenu:AddTextEntry(
+		gui.Loc("pfm_width"),
+		"custom_width",
+		"1920",
+		onResolutionChanged, true
+	)
+	ctrlCustomWidthWrapper:SetVisible(false)
+	ctrlCustomWidth:SetRange(0, 65536)
+	ctrlCustomWidth:SetIntegerOnly(true)
+	ctrlCustomWidth:SetStepArrowsEnabled(false)
+	self.m_ctrlCustomWidth = ctrlCustomWidth
+
+	ctrlCustomHeight, ctrlCustomHeightWrapper = generalMenu:AddTextEntry(
+		gui.Loc("pfm_height"),
+		"custom_height",
+		"1200",
+		onResolutionChanged, true
+	)
+	ctrlCustomHeightWrapper:SetVisible(false)
+	ctrlCustomHeight:SetRange(0, 65536)
+	ctrlCustomHeight:SetIntegerOnly(true)
+	ctrlCustomHeight:SetStepArrowsEnabled(false)
+	self.m_ctrlCustomHeight = ctrlCustomHeight
+
 	local function update_resolution()
 		if skipResolutionAttrCallbacks then
 			return
@@ -719,7 +759,9 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 		if ctrlResolution:HasOption(text) then
 			ctrlResolution:SelectOption(text)
 		else
-			self.m_ctrlResolution:SetText(text)
+			self.m_ctrlResolution:SelectOption("custom")
+			ctrlCustomWidth:SetText(tostring(settings:GetWidth()))
+			ctrlCustomHeight:SetText(tostring(settings:GetHeight()))
 		end
 		ctrlResolutionWrapper:UpdateText()
 	end
@@ -728,12 +770,11 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 
 	local w = settings:GetWidth()
 	local h = settings:GetHeight()
-	self.m_ctrlResolution:SetEditable(true)
 	self.m_ctrlResolution:SelectOption(1)
 	-- TODO: Add VR resolution options
 
 	-- Number of frames
-	ctrl = p:AddSliderControl(
+	ctrl = generalMenu:AddSliderControl(
 		gui.Loc("pfm_number_of_frames_to_render"),
 		"frame_count",
 		settings:GetNumberOfFrames(),
@@ -745,7 +786,7 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 	)
 	self.m_ctrlFrameCount = ctrl
 	ctrl:SetTooltip(gui.Loc("pfm_render_setting_frame_count"))
-	p:LinkToUDMProperty("frame_count", settings, "numberOfFrames")
+	generalMenu:LinkToUDMProperty("frame_count", settings, "numberOfFrames")
 	self.m_ctrlFrameCount:AddCallback("PopulateContextMenu", function(p, pContext)
 		pContext
 			:AddItem(gui.Loc("pfm_number_of_frames_set_to_end_of_clip"), function()
@@ -781,7 +822,7 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 	for _, ct in ipairs(colorTransforms) do
 		table.insert(colorTransformOptions, { ct, ct })
 	end
-	ctrl, wrapper = p:AddDropDownMenu(
+	ctrl, wrapper = generalMenu:AddDropDownMenu(
 		gui.Loc("pfm_color_transform"),
 		"color_transform",
 		colorTransformOptions,
@@ -789,10 +830,10 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 	)
 	self.m_ctrlColorTransform = ctrl
 	wrapper:SetTooltip(gui.Loc("pfm_render_setting_color_transform"))
-	p:LinkToUDMProperty("color_transform", settings, "colorTransform")
+	generalMenu:LinkToUDMProperty("color_transform", settings, "colorTransform")
 
 	-- TODO: Allow custom looks for custom color transforms!
-	ctrl, wrapper = p:AddDropDownMenu(gui.Loc("pfm_color_transform_look"), "color_transform_look", {
+	ctrl, wrapper = generalMenu:AddDropDownMenu(gui.Loc("pfm_color_transform_look"), "color_transform_look", {
 		{ "None", gui.Loc("none") },
 		{ "Very High Contrast", gui.Loc("pfm_color_transform_filmic_blender_very_high_contrast") },
 		{ "High Contrast", gui.Loc("pfm_color_transform_filmic_blender_high_contrast") },
@@ -804,11 +845,11 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 	}, settings:GetColorTransformLook())
 	self.m_ctrlColorTransformLook = ctrl
 	wrapper:SetTooltip(gui.Loc("pfm_render_setting_color_transform_look"))
-	p:LinkToUDMProperty("color_transform_look", settings, "colorTransformLook")
+	generalMenu:LinkToUDMProperty("color_transform_look", settings, "colorTransformLook")
 
 	-- Output format
 	local gammaCorrection = 2.2
-	ctrl, wrapper = p:AddDropDownMenu(
+	ctrl, wrapper = generalMenu:AddDropDownMenu(
 		gui.Loc("pfm_cycles_output_format"),
 		"output_format",
 		{
@@ -838,17 +879,17 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 	)
 	self.m_ctrlOutputFormat = ctrl
 	wrapper:SetTooltip(gui.Loc("pfm_render_setting_output_format"))
-	p:LinkToUDMProperty("output_format", settings, "outputFormat")
+	generalMenu:LinkToUDMProperty("output_format", settings, "outputFormat")
 
 	-- Preview quality
-	ctrl, wrapper = p:AddDropDownMenu(gui.Loc("pfm_cycles_preview_quality"), "preview_quality", {
+	ctrl, wrapper = generalMenu:AddDropDownMenu(gui.Loc("pfm_cycles_preview_quality"), "preview_quality", {
 		{ tostring(gui.PFMRenderPreview.PREVIEW_QUALITY_LOW), gui.Loc("low") },
 		{ tostring(gui.PFMRenderPreview.PREVIEW_QUALITY_MEDIUM), gui.Loc("medium") },
 		{ tostring(gui.PFMRenderPreview.PREVIEW_QUALITY_HIGH), gui.Loc("high") },
 	}, tostring(gui.PFMRenderPreview.PREVIEW_QUALITY_LOW))
 	self.m_ctrlPreviewQuality = ctrl
 	wrapper:SetTooltip(gui.Loc("pfm_render_setting_preview_quality"))
-	p:LinkToUDMProperty("preview_quality", settings, "previewQuality")
+	generalMenu:LinkToUDMProperty("preview_quality", settings, "previewQuality")
 
 	-- Output directory
 	--[[local outputDir = gui.create("file_entry",p)
@@ -868,21 +909,21 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 
 	outputDir:Wrap("editable_entry"):SetText(gui.Loc("pfm_output_directory"))]]
 
-	-- self.m_ctrlPreStage = p:AddToggleControl(locale.get_text("pfm_prestage_only","prestage",false)
-	ctrl, wrapper = p:AddToggleControl(gui.Loc("pfm_render_world"), "render_world", settings:ShouldRenderWorld())
+	-- self.m_ctrlPreStage = generalMenu:AddToggleControl(locale.get_text("pfm_prestage_only","prestage",false)
+	ctrl, wrapper = generalMenu:AddToggleControl(gui.Loc("pfm_render_world"), "render_world", settings:ShouldRenderWorld())
 	self.m_ctrlRenderWorld = ctrl
 	ctrl:SetTooltip(gui.Loc("pfm_render_setting_render_world"))
-	ctrl, wrapper = p:AddToggleControl(
+	ctrl, wrapper = generalMenu:AddToggleControl(
 		gui.Loc("pfm_render_game_objects"),
 		"render_game_entities",
 		settings:ShouldRenderGameObjects()
 	)
 	self.m_ctrlRenderGameEntities = ctrl
 	ctrl:SetTooltip(gui.Loc("pfm_render_setting_render_game_entities"))
-	ctrl, wrapper = p:AddToggleControl(gui.Loc("pfm_render_player"), "render_player", settings:ShouldRenderPlayer())
+	ctrl, wrapper = generalMenu:AddToggleControl(gui.Loc("pfm_render_player"), "render_player", settings:ShouldRenderPlayer())
 	self.m_ctrlRenderPlayer = ctrl
 	ctrl:SetTooltip(gui.Loc("pfm_render_setting_render_player"))
-	ctrl, wrapper = p:AddToggleControl(
+	ctrl, wrapper = generalMenu:AddToggleControl(
 		gui.Loc("pfm_render_frustum_culling"),
 		"frustum_culling",
 		settings:IsCameraFrustumCullingEnabled()
@@ -890,15 +931,15 @@ function gui.PFMRenderPreview:InitializeSettings(parent)
 	self.m_ctrlFrustumCulling = ctrl
 	ctrl:SetTooltip(gui.Loc("pfm_render_setting_frustum_culling"))
 	ctrl, wrapper =
-		p:AddToggleControl(gui.Loc("pfm_render_pvs_culling"), "pvs_culling", settings:IsPvsCullingEnabled())
+		generalMenu:AddToggleControl(gui.Loc("pfm_render_pvs_culling"), "pvs_culling", settings:IsPvsCullingEnabled())
 	self.m_ctrlPVSCulling = ctrl
 	ctrl:SetTooltip(gui.Loc("pfm_render_setting_pvs_culling"))
 
-	p:LinkToUDMProperty("render_world", settings, "renderWorld")
-	p:LinkToUDMProperty("render_game_entities", settings, "renderGameObjects")
-	p:LinkToUDMProperty("render_player", settings, "renderPlayer")
-	p:LinkToUDMProperty("frustum_culling", settings, "cameraFrustumCullingEnabled")
-	p:LinkToUDMProperty("pvs_culling", settings, "pvsCullingEnabled")
+	generalMenu:LinkToUDMProperty("render_world", settings, "renderWorld")
+	generalMenu:LinkToUDMProperty("render_game_entities", settings, "renderGameObjects")
+	generalMenu:LinkToUDMProperty("render_player", settings, "renderPlayer")
+	generalMenu:LinkToUDMProperty("frustum_culling", settings, "cameraFrustumCullingEnabled")
+	generalMenu:LinkToUDMProperty("pvs_culling", settings, "pvsCullingEnabled")
 
 	-- Presets
 	qualityPreset:AddCallback("OnOptionSelected", function(el, option)
@@ -948,19 +989,19 @@ end
 function gui.PFMRenderPreview:GetResolution()
 	local width = 0
 	local height = 0
-	local selectedOption = self.m_ctrlResolution:GetSelectedOption()
-	local resolution
-	if selectedOption ~= -1 then
-		resolution = self.m_ctrlResolution:GetOptionValue(selectedOption)
+	if(self.m_ctrlCustomWidth:IsVisible()) then
+		width = toint(self.m_ctrlCustomWidth:GetText())
+		height = toint(self.m_ctrlCustomHeight:GetText())
 	else
-		resolution = self.m_ctrlResolution:GetValue()
-	end
-	resolution = string.split(resolution, "x")
-	if resolution[1] ~= nil then
-		width = tonumber(resolution[1]) or 0
-	end
-	if resolution[2] ~= nil then
-		height = tonumber(resolution[2]) or 0
+		local selectedOption = self.m_ctrlResolution:GetSelectedOption()
+		local resolution = self.m_ctrlResolution:GetOptionValue(selectedOption)
+		resolution = string.split(resolution, "x")
+		if resolution[1] ~= nil then
+			width = tonumber(resolution[1]) or 0
+		end
+		if resolution[2] ~= nil then
+			height = tonumber(resolution[2]) or 0
+		end
 	end
 	return width, height
 end

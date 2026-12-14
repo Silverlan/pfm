@@ -43,12 +43,12 @@ function gui.EditableEntry:OnInitialize()
 			end)
 			--elChild:SetVisible(false)
 		elseif elChild:IsType(gui.TYPE_PFM_COLOR_ENTRY) then
-			self:RemoveStyleClass("input-field")
-			self:AddStyleClass("input_field_outline")
+			-- self:RemoveStyleClass("input-field")
+			-- self:AddStyleClass("input_field_outline")
 			self.m_activeTarget = true
-			self.m_descContainer:SetZPos(10)
+			-- self.m_descContainer:SetZPos(10)
 
-			local function update_text_color()
+			--[[local function update_text_color()
 				if self:IsValid() == false then
 					return
 				end
@@ -58,7 +58,7 @@ function gui.EditableEntry:OnInitialize()
 				self:UpdateText()
 			end
 			elChild:GetColorProperty():AddCallback(update_text_color)
-			update_text_color()
+			update_text_color()]]
 		elseif elChild:IsType(gui.TYPE_TOGGLE_OPTION) then
 			--self.m_pText:SetVisible(false)
 		elseif elChild:IsType(gui.TYPE_PFM_SLIDER) then

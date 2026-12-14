@@ -4,10 +4,6 @@
 include("color/selector.lua")
 
 util.register_class("gui.PFMColorEntry", gui.Base)
-
-function gui.PFMColorEntry:__init()
-	gui.Base.__init(self)
-end
 function gui.PFMColorEntry:OnInitialize()
 	gui.Base.OnInitialize(self)
 

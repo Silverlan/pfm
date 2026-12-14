@@ -67,6 +67,8 @@
 			EASING_STANDARD: "cubic"
 			EASING_MOVE: "cubic"
 			EASING_MOVE_MODE: "inOut"
+
+			CONTROL_HEIGHT: 32
 		}
 		materials: {
 			"BUTTON" {
@@ -509,8 +511,6 @@
 	// Toggle option
 	".toggle-option__content-area" {
 		spacing: 6
-		width: "100%"
-		height: 18
 		alignItems: "center"
 	}
 	".toggle-option__track" {
@@ -596,6 +596,7 @@
 	".input-field" {
 		flex: 1
 		backgroundColor: "$COLOR_BG_INPUT"
+		height: "$CONTROL_HEIGHT"
 	}
 	".input-field__disabled-overlay" {
 		background {
@@ -615,6 +616,8 @@
 	}
 	".input-field__label-container" {
 		flex: 0.4
+		height: "100%"
+		alignItems: "center"
 		justifyContent: "end"
 		paddingRight: 5
 	}
@@ -625,17 +628,13 @@
 		alignItems: "center"
 	}
 	".input-field__control-container .dropdown-menu" {
-		flex: 1
+		flex: 1 // fill width
 	}
 	".input-field__control-container .text-entry" {
-		flex: 1
+		flex: 1 // fill width
 	}
-	".input-field .dropdown-menu" {
-		height: "100%"
-	}
-	".input-field .text-entry" {
-		height: "100%"
-	}
+	".input-field .dropdown-menu" { height: "100%" }
+	".input-field .text-entry" { height: "100%" }
 	".input-control-panel" {
 		width: "100%"
 		// backgroundColor: "$COLOR_BORDER"
@@ -757,6 +756,7 @@
 
 	// Text-entry
 	".text-entry" {
+		height: "$CONTROL_HEIGHT"
 		background: {
 			color: "$COLOR_BG_INSET"
 			borderThickness: 1
@@ -803,6 +803,7 @@
 	}
 
 	// Drop-down menu
+	".dropdown-menu" { height: "$CONTROL_HEIGHT" }
 	".dropdown-menu__list" {
 		backgroundColor: "$COLOR_BG_RAISED"
 		outlineColor: "$COLOR_BORDER"

@@ -4,17 +4,18 @@
 local ToggleOption = util.register_class("gui.ToggleOption", gui.Base)
 function ToggleOption:OnInitialize()
 	gui.Base.OnInitialize(self)
-	self:ApplySize(128, 18)
+
+	self:SetAutoSizeToContents(true)
 	self:AddStyleClass("toggle-option")
 
 	self.m_contents = gui.create_hbox(self)
-		:SetSize(self:GetWidth(), self:GetHeight())
 		:AddStyleClass("toggle-option__content-area")
 	self.m_track = gui.create_hbox(self.m_contents)
 		:AddStyleClass("toggle-option__track")
 	self.m_knob = gui.create("WIBase", self.m_track)
 		:AddStyleClass("toggle-option__knob")
 	self.m_label = gui.create("WIText", self.m_contents)
+		:SetVisible(false)
 	self:SetChecked(false, false)
 	self:SetMouseInputEnabled(true)
 end
@@ -44,6 +45,7 @@ function ToggleOption:Toggle()
 end
 function ToggleOption:SetText(text)
 	self.m_label:SetText(text)
+	self.m_label:SetVisible(#text > 0)
 end
 function ToggleOption:GetText()
 	return self.m_label:GetText()

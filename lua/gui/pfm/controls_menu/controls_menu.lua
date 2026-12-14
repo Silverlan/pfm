@@ -150,8 +150,9 @@ function gui.PFMControlsMenu:AddContainer(el)
 	return container
 end
 function gui.PFMControlsMenu:AddFileEntry(name, identifier, default, browseHandler, callback)
-	local el = gui.create("file_entry")
-	local c = self:AddContainer(el)
+	local wrapper = gui.create("editable_entry")
+	local el = gui.create("file_entry", wrapper)
+	local c = self:AddContainer(wrapper)
 	el:AddCallback("OnValueChanged", function(...)
 		self:OnValueChanged(identifier, el:GetValue())
 		if callback ~= nil then
@@ -161,9 +162,7 @@ function gui.PFMControlsMenu:AddFileEntry(name, identifier, default, browseHandl
 	if browseHandler ~= nil then
 		el:SetBrowseHandler(browseHandler)
 	end
-	apply_tooltip(el, name)
-	local wrapper = el:Wrap("editable_entry")
-	c:SetTargetElement(wrapper)
+	apply_tooltip(wrapper, name)
 	apply_text(wrapper, name)
 	if identifier ~= nil then
 		wrapper:SetName(identifier)
@@ -172,12 +171,10 @@ function gui.PFMControlsMenu:AddFileEntry(name, identifier, default, browseHandl
 	return el, wrapper, c
 end
 function gui.PFMControlsMenu:AddInfo(name, identifier)
-	local el = gui.create("WIBase")
-	local c = self:AddContainer(el)
-	apply_tooltip(el, name)
-
-	local wrapper = el:Wrap("editable_entry")
-	c:SetTargetElement(wrapper)
+	local wrapper = gui.create("editable_entry")
+	local el = gui.create("WIBase", wrapper)
+	local c = self:AddContainer(wrapper)
+	apply_tooltip(wrapper, name)
 	apply_text(wrapper, name)
 	if identifier ~= nil then
 		wrapper:SetName(identifier)
@@ -186,13 +183,11 @@ function gui.PFMControlsMenu:AddInfo(name, identifier)
 	return el, wrapper, c
 end
 function gui.PFMControlsMenu:AddText(name, identifier, default)
-	local el = gui.create("WIText")
-	local c = self:AddContainer(el)
-	apply_tooltip(el, name)
+	local wrapper = gui.create("editable_entry")
+	local el = gui.create("WIText", wrapper)
+	local c = self:AddContainer(wrapper)
+	apply_tooltip(wrapper, name)
 	el:SetText(default)
-
-	local wrapper = el:Wrap("editable_entry")
-	c:SetTargetElement(wrapper)
 	apply_text(wrapper, name)
 	if identifier ~= nil then
 		wrapper:SetName(identifier)
@@ -200,18 +195,17 @@ function gui.PFMControlsMenu:AddText(name, identifier, default)
 	end
 	return el, wrapper, c
 end
-function gui.PFMControlsMenu:AddTextEntry(name, identifier, default, callback)
-	local el = gui.create("WITextEntry")
-	local c = self:AddContainer(el)
+function gui.PFMControlsMenu:AddTextEntry(name, identifier, default, callback, numeric)
+	local wrapper = gui.create("editable_entry")
+	local el = gui.create(numeric and "WINumericEntry" or "WITextEntry", wrapper)
+	local c = self:AddContainer(wrapper)
 	el:AddCallback("OnTextEntered", function(...)
 		self:OnValueChanged(identifier, el:GetText())
 		if callback ~= nil then
 			callback(...)
 		end
 	end)
-	apply_tooltip(el, name)
-	local wrapper = el:Wrap("editable_entry")
-	c:SetTargetElement(wrapper)
+	apply_tooltip(wrapper, name)
 	apply_text(wrapper, name)
 	if identifier ~= nil then
 		wrapper:SetName(identifier)
@@ -220,14 +214,12 @@ function gui.PFMControlsMenu:AddTextEntry(name, identifier, default, callback)
 	return el, wrapper, c
 end
 function gui.PFMControlsMenu:AddToggleControl(name, identifier, checked, onChange)
-	local el = gui.create("toggle_option")
-	local c = self:AddContainer(el)
+	local wrapper = gui.create("editable_entry")
+	local el = gui.create("toggle_option", wrapper)
+	local c = self:AddContainer(wrapper)
 	-- apply_text(el, name)
 	el:SetChecked(checked)
-	apply_tooltip(el, name)
-
-	local wrapper = el:Wrap("editable_entry")
-	c:SetTargetElement(wrapper)
+	apply_tooltip(wrapper, name)
 	apply_text(wrapper, name)
 	el:AddCallback("OnChange", function(...)
 		self:OnValueChanged(identifier, el:IsChecked())
@@ -243,7 +235,7 @@ function gui.PFMControlsMenu:AddToggleControl(name, identifier, checked, onChang
 end
 function gui.PFMControlsMenu:AddSliderControl(name, identifier, default, min, max, onChange, stepSize, integer)
 	local wrapper = gui.create("editable_entry")
-	local slider = gui.create("pfm_slider",wrapper)
+	local slider = gui.create("pfm_slider", wrapper)
 	local c = self:AddContainer(wrapper)
 	slider:SetShowValue(true)
 	apply_text(wrapper, name)
@@ -290,10 +282,9 @@ function gui.PFMControlsMenu:AddDropDownMenu(name, identifier, options, defaultO
 	return menu, wrapper, c
 end
 function gui.PFMControlsMenu:AddColorField(name, identifier, defaultOption, onChange)
-	local colorEntry = gui.create("pfm_color_entry")
-	local c = self:AddContainer(colorEntry)
-	local colorEntryWrapper = colorEntry:Wrap("editable_entry")
-	c:SetTargetElement(colorEntryWrapper)
+	local colorEntryWrapper = gui.create("editable_entry")
+	local colorEntry = gui.create("pfm_color_entry", colorEntryWrapper)
+	local c = self:AddContainer(colorEntryWrapper)
 	apply_text(colorEntryWrapper, name)
 	if identifier ~= nil then
 		colorEntryWrapper:SetName(identifier)
@@ -341,7 +332,7 @@ function gui.PFMControlsMenu:SetValue(identifier, value)
 		ctrl.element:SetDefault(value)
 	elseif ctrl.element:IsType(gui.TYPE_PFM_COLOR_ENTRY) then
 		ctrl.element:SetColor(value)
-	elseif ctrl.element:IsType(gui.TYPE_WITEXTENTRY) or ctrl.element:IsType(gui.TYPE_WITEXT) then
+	elseif ctrl.element:IsType(gui.TYPE_WITEXTENTRY) or ctrl.element:IsType(gui.TYPE_WINUMERICENTRY) or ctrl.element:IsType(gui.TYPE_WITEXT) then
 		ctrl.element:SetText(tostring(value))
 	elseif ctrl.element:IsType(gui.TYPE_TOGGLE_OPTION) then
 		ctrl.element:SetChecked(value)
