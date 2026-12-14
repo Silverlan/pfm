@@ -346,7 +346,7 @@ function Element:MouseCallback(button, state, mods)
 		end)
 		-- el:SetMaxLength(2)
 		el:RequestFocus()
-		el:SetCaretPos(#el:GetText())
+		-- el:SetCaretPos(#el:GetText())
 		self.m_elEntry = el
 		return util.EVENT_REPLY_HANDLED
 	end
