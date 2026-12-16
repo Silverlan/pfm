@@ -7,14 +7,12 @@ local PfmEditEntryWindow = util.register_class("gui.PfmEditEntryWindow", gui.PFM
 function PfmEditEntryWindow:OnInitialize()
 	gui.PFMWindow.OnInitialize(self)
 
-	self:SetWindowSize(Vector2i(202, 160))
+	self:SetWindowWidth(250)
 
 	local contents = self:GetContents()
 
-	local t = gui.create("WITable", contents)
-	t:RemoveStyleClass("WITable")
-	t:SetWidth(self:GetWidth() - 13)
-	self.m_table = t
+	local p = gui.create("pfm_controls_menu", contents)
+	self.m_fieldsMenu = p
 
 	local boxButtons = gui.create_hbox(contents)
 		:AddStyleClass("button-group")
@@ -36,50 +34,27 @@ function PfmEditEntryWindow:OnInitialize()
 		end
 		self:GetFrame():Remove()
 	end)
+
+	local dragArea = self:GetFrame():GetDragArea()
+		:SetParent(self.m_titleBar)
+		:SetBackgroundElement(true)
+		:SetSize(self.m_titleBar:GetSize())
+		:SetAnchor(0, 0, 1, 1)
 end
-function PfmEditEntryWindow:GetTable()
-	return self.m_table
+function PfmEditEntryWindow:AddText(name, id, text)
+	local textElement = self.m_fieldsMenu:AddText(name, id, text)
+	return textElement
 end
-function PfmEditEntryWindow:OnSizeChanged(w, h)
-	gui.PFMWindow.OnSizeChanged(self, w, h)
-	if util.is_valid(self.m_table) then
-		self.m_table:ApplyWidth(self:GetWidth() - 13)
-	end
+function PfmEditEntryWindow:AddTextField(name, id, value)
+	local textEntry = self.m_fieldsMenu:AddTextEntry(name, id, value)
+	return textEntry
+end
+function PfmEditEntryWindow:AddNumericEntryField(name, id, value)
+	local textEntry = self.m_fieldsMenu:AddTextEntry(name, id, value, nil, true)
+	return textEntry
 end
 function PfmEditEntryWindow:OnUpdate()
-	gui.PFMWindow.OnUpdate(self)
-	self.m_table:Update()
-	self.m_table:SizeToContents(true, true, gui.CHANGE_SOURCE_LAYOUT)
-end
-function PfmEditEntryWindow:AddText(name, text)
-	local row = self.m_table:AddRow()
-	row:SetValue(0, name)
-
-	local te = gui.create("WIText")
-	te:SetText(text)
-	te:SetWidth(self:GetWidth())
-	row:InsertElement(1, te)
-	return te
-end
-function PfmEditEntryWindow:AddTextField(name, value)
-	local row = self.m_table:AddRow()
-	row:SetValue(0, name)
-
-	local textEntry = gui.create("WITextEntry")
-	textEntry:SetWidth(self:GetWidth())
-	textEntry:SetText(value)
-	row:InsertElement(1, textEntry)
-	return textEntry
-end
-function PfmEditEntryWindow:AddNumericEntryField(name, value)
-	local row = self.m_table:AddRow()
-	row:SetValue(0, name)
-
-	local textEntry = gui.create("WINumericEntry")
-	textEntry:SetWidth(self:GetWidth())
-	textEntry:SetText(value)
-	row:InsertElement(1, textEntry)
-	return textEntry
+	self.m_fieldsMenu:ResetControls()
 end
 pfm.open_entry_edit_window = function(title, cb)
 	local p = gui.create("pfm_entry_edit_window", tool.get_filmmaker())
@@ -105,7 +80,7 @@ pfm.open_single_value_edit_window = function(title, cb, def)
 	end)
 	te = p:AddTextField(title .. ":", def or "")
 
-	p:SetWindowSize(Vector2i(800, 120))
+	p:SetWindowWidth(800)
 	p:ScheduleUpdate()
 	return p, te
 end

@@ -72,7 +72,7 @@ function gui.PFMActorEditor:OpenPropertyExpressionWindow(actorData, controlData)
 		timer:Start()
 	end)
 
-	p:SetWindowSize(Vector2i(800, 140))
+	p:SetWindowWidth(800)
 	p:Update()
 end
 function gui.PFMActorEditor:GetAnimationChannel(actor, path, addIfNotExists)

@@ -13,7 +13,7 @@ PfmPrompt.BUTTON_CANCEL = bit.lshift(PfmPrompt.BUTTON_NO, 1)
 function PfmPrompt:OnInitialize()
 	gui.PFMWindow.OnInitialize(self)
 
-	self:SetWindowSize(Vector2i(202, 160))
+	self:SetWindowWidth(202)
 
 	local contents = self:GetContents()
 
@@ -86,7 +86,7 @@ function PfmPrompt:OnUpdate()
 	self.m_message:UpdateSubLines()
 	local w = math.max(self.m_message:GetTextWidth(), self.m_boxButtons:GetWidth())
 
-	self:SetWindowSize(Vector2i(w +self:GetMarginSize() *2, self.m_message:GetHeight() + self.m_userContents:GetHeight() + 95))
+	self:SetWindowWidth(w +self:GetMarginSize() *2)
 end
 gui.register("pfm_prompt", PfmPrompt)
 

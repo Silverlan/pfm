@@ -55,15 +55,21 @@ function gui.PFMWindow:OnInitialize()
 	self.m_frame = pFrame
 end
 function gui.PFMWindow:GetMarginSize() return MARGIN_SIZE end
+function gui.PFMWindow:SetWindowWidth(w)
+	if util.is_valid(self.m_frame) == false then
+		return
+	end
+	self.m_frame:SetWidth(w)
+end
 function gui.PFMWindow:SetWindowSize(size, minSize, maxSize)
 	if util.is_valid(self.m_frame) == false then
 		return
 	end
 	minSize = minSize or size
 	maxSize = maxSize or size
-	--self.m_frame:SetMinSize(Vector2i(minSize.x, minSize.y))
-	--self.m_frame:SetMaxSize(Vector2i(maxSize.x, maxSize.y))
-	--self.m_frame:SetSize(size.x, size.y)
+	self.m_frame:SetMinSize(Vector2i(minSize.x, minSize.y))
+	self.m_frame:SetMaxSize(Vector2i(maxSize.x, maxSize.y))
+	self.m_frame:SetSize(size.x, size.y)
 end
 function gui.PFMWindow:GetContainer()
 	return self.m_container
