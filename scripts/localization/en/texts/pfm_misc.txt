@@ -231,6 +231,7 @@ pfm_tutorial_feedback = "Please use the text-box below to describe any issues yo
 pfm_tutorial_feedback_enter_message_here = "Enter your message here."
 pfm_tutorial_feedback_submission_failed = "Failed to submit feedback!"
 pfm_tutorial_feedback_submitted = "Thank you for your feedback!"
+pfm_unknown = "Unknown"
 pfm_up_to_date = "PFM is up to date (v{0})"
 pfm_update_available_download_now = "A new update is available. Would you like to download it now?"
 pfm_update_download_failed = "Failed to download update: {0}!"

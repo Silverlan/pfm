@@ -147,6 +147,22 @@
 				"textures" { "albedo_map" { texture: "gui/pfm/dash-circle" } }
 			}
 
+			"ICON_UNDO" {
+				"textures"
+				{
+					"albedo_map" {
+						texture: "gui/pfm/icons/reset-update"
+						cache: false
+						width: 10
+						height: 10
+					}
+				}
+			}
+			"ICON_REDO" {
+				inherits: "ICON_UNDO"
+				"textures" { "albedo_map" { texture: "gui/pfm/icons/forward-restore" } }
+			}
+
 			// Currently unused
 			/*"ICON_TOGGLE_ON" {
 				"textures"
@@ -574,6 +590,10 @@
 		height: 10
 		color: "$COLOR_ICON"
 	}
+	".info-bar__message--undo .info-bar__message-icon" { material: "$ICON_UNDO" }
+	".info-bar__message--redo .info-bar__message-icon" { material: "$ICON_REDO" }
+	".info-bar__message--warning .info-bar__message-icon" { color: "$COLOR_WARNING" }
+	".info-bar__message--error .info-bar__message-icon" { color: "$COLOR_ERROR" }
 
 	// Supporter ticker
 	".supporter-ticker" {
@@ -712,6 +732,7 @@
 	".input-field__control-container .text-entry" { flex: 1 }
 	".input-field__control-container .file-entry" { flex: 1 }
 	".input-field__control-container .color-entry" { flex: 1 }
+	".input-field__control-container .slider" { flex: 1 }
 	".input-field .dropdown-menu" { height: "100%" }
 	".input-field .text-entry" { height: "100%" }
 	".input-field .file-entry" { height: "100%" }
@@ -979,7 +1000,7 @@
 
 	// Slider
 	".slider" {
-		flex: 1
+		// flex: 1
 		background: {
 			color: "$COLOR_BG_INSET"
 			borderThickness: 1

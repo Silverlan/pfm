@@ -30,20 +30,21 @@ pfm.undoredo.get_locale_identifier = function(baseName)
 	return "pfm_undoredo_" .. baseName
 end
 
-pfm.undoredo.push = function(name, command)
+pfm.undoredo.push = function(name, command, localeArgs)
 	name = pfm.undoredo.get_locale_identifier(name)
 	if command == nil then
 		return function() end
 	end
 	local pos = pfm.undoredo.action_position + 1
 	pfm.log(
-		"Pushing action '" .. locale.get_text(name) .. "' to undoredo stack (#" .. pos .. ").",
+		"Pushing action '" .. locale.get_text(name, localeArgs or {}) .. "' to undoredo stack (#" .. pos .. ").",
 		pfm.LOG_CATEGORY_PFM_UNDOREDO
 	)
 	local isCommand = true
 	if isCommand then
 		pfm.undoredo.stack[pos] = {
 			name = name,
+			localeArgs = localeArgs,
 			command = command,
 		}
 	end
@@ -53,8 +54,9 @@ pfm.undoredo.push = function(name, command)
 	end
 	local undoLimit = console.get_convar_int("pfm_max_undo_steps")
 	while #pfm.undoredo.stack > undoLimit do
+		local first = pfm.undoredo.stack[1]
 		pfm.log(
-			"Undo limit reached, deleting undo step '" .. locale.get_text(pfm.undoredo.stack[1].name) .. "'...",
+			"Undo limit reached, deleting undo step '" .. locale.get_text(first.name, first.localeArgs or {}) .. "'...",
 			pfm.LOG_CATEGORY_PFM_UNDOREDO
 		)
 		table.remove(pfm.undoredo.stack, 1)
@@ -128,7 +130,7 @@ pfm.get_undo_text = function()
 	if data == nil then
 		return
 	end
-	return locale.get_text(data.name)
+	return locale.get_text(data.name, data.localeArgs or {})
 end
 
 pfm.undo = function()
@@ -137,10 +139,10 @@ pfm.undo = function()
 	if data == nil then
 		return
 	end
-	pfm.log("Undoing action #" .. pos .. " '" .. locale.get_text(data.name) .. "'...", pfm.LOG_CATEGORY_PFM_UNDOREDO)
+	pfm.log("Undoing action #" .. pos .. " '" .. locale.get_text(data.name, data.localeArgs or {}) .. "'...", pfm.LOG_CATEGORY_PFM_UNDOREDO)
 	local pm = pfm.get_project_manager()
 	if util.is_valid(pm) then
-		pm:AddUndoMessage(locale.get_text("undo") .. ": " .. locale.get_text(data.name))
+		pm:AddUndoMessage(locale.get_text("undo") .. ": " .. locale.get_text(data.name, data.localeArgs or {}), "undo")
 	end
 	if data.command ~= nil then
 		data.command:Undo()
@@ -169,7 +171,7 @@ pfm.get_redo_text = function()
 	if data == nil then
 		return
 	end
-	return locale.get_text(data.name)
+	return locale.get_text(data.name, data.localeArgs or {})
 end
 
 pfm.redo = function()
@@ -178,10 +180,10 @@ pfm.redo = function()
 	if data == nil then
 		return
 	end
-	pfm.log("Redoing action #" .. pos .. " '" .. locale.get_text(data.name) .. "'...", pfm.LOG_CATEGORY_PFM_UNDOREDO)
+	pfm.log("Redoing action #" .. pos .. " '" .. locale.get_text(data.name, data.localeArgs or {}) .. "'...", pfm.LOG_CATEGORY_PFM_UNDOREDO)
 	local pm = pfm.get_project_manager()
 	if util.is_valid(pm) then
-		pm:AddUndoMessage(locale.get_text("redo") .. ": " .. locale.get_text(data.name))
+		pm:AddUndoMessage(locale.get_text("redo") .. ": " .. locale.get_text(data.name, data.localeArgs or {}), "redo")
 	end
 	if data.command ~= nil then
 		data.command:Execute()

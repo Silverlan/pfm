@@ -226,10 +226,9 @@ function Element:ChangeActorPropertyStaticValue(actor, targetPath, udmType, oldV
 		self:LogDebug("Changing static value " .. tostring(value) .. " of property '" .. targetPath .. "'...")
 	end
 
+	local componentName, memberName =
+		ents.PanimaComponent.parse_component_channel_path(panima.Channel.Path(targetPath))
 	if oldValue == nil then
-		local componentName, memberName =
-			ents.PanimaComponent.parse_component_channel_path(panima.Channel.Path(targetPath))
-
 		if componentName == nil then
 			self:LogFailure("Failed to parse property path '" .. targetPath .. "'!")
 			return
@@ -257,7 +256,7 @@ function Element:ChangeActorPropertyStaticValue(actor, targetPath, udmType, oldV
 	)
 	if parentCmd == nil then
 		if final then
-			pfm.undoredo.push("property", cmd)()
+			pfm.undoredo.push("property", cmd, {memberName:GetString() or locale.get_text("pfm_unknown")})()
 		else
 			cmd:Execute()
 		end
