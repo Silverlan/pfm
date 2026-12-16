@@ -5,30 +5,24 @@ include("/pfm/ui/fonts.lua")
 include("/gui/marquee.lua")
 
 util.register_class("gui.PFMInfobar", gui.Base)
-
-function gui.PFMInfobar:__init()
-	gui.Base.__init(self)
-end
 function gui.PFMInfobar:OnInitialize()
 	gui.Base.OnInitialize(self)
 
 	self:SetSize(256, 24)
+	self:AddStyleClass("info-bar")
 
-	self.m_contents = gui.create("WIBase", self, 0, 0, self:GetWidth(), self:GetHeight())
+	self.m_contents = gui.create_hbox(self)
+		:AddStyleClass("info-bar__content-area")
 
-	self.m_iconContainer = gui.create_hbox(self)
+	self.m_infoContents = gui.create_hbox(self.m_contents)
+		:AddStyleClass("info-bar__info-content-area")
+
+	self.m_iconContainer = gui.create_hbox(self.m_contents)
+		:AddStyleClass("info-bar__tray")
 		:SetName("icon_container")
 end
 function gui.PFMInfobar:GetContents()
-	return self.m_contents
-end
-function gui.PFMInfobar:OnUpdate()
-	self.m_iconContainer:Update()
-	self.m_iconContainer:SetX(self:GetWidth() - self.m_iconContainer:GetWidth())
-	self.m_iconContainer:SetAnchor(1, 0, 1, 0)
-
-	self.m_contents:SetSize(self.m_iconContainer:GetX(), self:GetHeight())
-	self.m_contents:SetAnchor(0, 0, 1, 1)
+	return self.m_infoContents
 end
 function gui.PFMInfobar:AddRightElement(el, index)
 	if index ~= nil then
@@ -39,8 +33,9 @@ function gui.PFMInfobar:AddRightElement(el, index)
 end
 function gui.PFMInfobar:AddIcon(material, url, tooltip, onClick)
 	local icon = gui.create("WITexturedRect", self.m_iconContainer)
-	icon:SetSize(self:GetHeight(), self:GetHeight())
+		:AddStyleClass("info-bar__icon")
 	icon:SetMaterial(material)
+	icon:SizeToTexture()
 	icon:SetMouseInputEnabled(true)
 	icon:SetTooltip(tooltip)
 	icon:SetCursor(gui.CURSOR_SHAPE_HAND)

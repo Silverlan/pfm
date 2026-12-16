@@ -7,14 +7,14 @@ gui.get_delta_time = function()
 	return time.frame_time()
 end
 
-function gui.Marquee:__init()
-	gui.Base.__init(self)
-end
 function gui.Marquee:OnInitialize()
 	gui.Base.OnInitialize(self)
+
 	self:ApplySize(256, 64)
+	self:SetAutoSizeToContents(false, true)
 
 	self.m_contents = gui.create("WIBase", self)
+		:SetAutoSizeToContents(true)
 
 	self.m_currentOffset = 0
 	self.m_lastMove = time.real_time()
@@ -44,10 +44,6 @@ end
 function gui.Marquee:Clear()
 	util.remove(self.m_elements)
 	self.m_elements = {}
-end
-function gui.Marquee:OnUpdate()
-	self.m_contents:SizeToContents(true, true, gui.CHANGE_SOURCE_LAYOUT)
-	self.m_contents:ApplyHeight(self:GetHeight())
 end
 function gui.Marquee:SetMoveSpeed(speed)
 	self.m_moveSpeed = speed
@@ -136,10 +132,6 @@ gui.register("marquee", gui.Marquee)
 ----------------
 
 util.register_class("gui.Ticker", gui.Base)
-
-function gui.Ticker:__init()
-	gui.Base.__init(self)
-end
 function gui.Ticker:OnInitialize()
 	gui.Base.OnInitialize(self)
 	self:ApplySize(256, 64)

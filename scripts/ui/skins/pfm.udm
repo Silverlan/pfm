@@ -513,6 +513,82 @@
 		backgroundColor: "$COLOR_SELECTED_HOVER"
 	}
 
+	// Info-bar
+	".info-bar__content-area" {
+		width: "100%"
+		height: "100%"
+		alignItems: "center"
+		paddingX: 8
+	}
+	".info-bar__info-content-area" {
+		flex: 1
+	}
+	".info-bar__tray" {
+		
+	}
+	".info-bar__icon" {
+		height: 24
+		width: "auto"
+	}
+	".info-bar__supporter-ticker" {
+		// flex: 1
+		// height: "100%"
+		width: "100%"
+	}
+	".info-bar-supporter-ticker-text" {}
+	".info-bar-supporter-ticker-text--default" {
+		style: "$STYLE_TEXT_PRIMARY"
+	}
+	".info-bar__message" {
+		alignY: "center"
+		marginRight: 6
+	}
+	".info-bar__message-pill" {
+		height: 18
+		alignItems: "center"
+		paddingX: 8
+		spacing: 5
+		cursor: "hand"
+		background: {
+			color: "$COLOR_BG_APP"
+			borderThickness: 1
+			borderColor: "$COLOR_BORDER_SUBTLE"
+			cornerRadii: [9, 9, 9, 9]
+		}
+		transition: {
+			backgroundColor: "$DURATION_BASE"
+			borderColor: "$DURATION_BASE"
+			easing: "$EASING_STANDARD"
+		}
+	}
+	".info-bar__message:hover .info-bar__message-pill" {
+		background: {
+			color: "$COLOR_BG_INSET"
+			borderThickness: 1
+			borderColor: "$COLOR_BORDER"
+			cornerRadii: [9, 9, 9, 9]
+		}
+	}
+	".info-bar__message-icon" {
+		width: 10
+		height: 10
+		color: "$COLOR_ICON"
+	}
+
+	// Supporter ticker
+	".supporter-ticker" {
+		flex: 1
+	}
+	".supporter-ticker__visibility-icon" {}
+	".supporter-ticker__content-area" {
+		width: "100%"
+		spacing: 4
+		paddingRight: 4
+	}
+	".supporter-ticker__marquee" {
+		width: "100%"
+	}
+
 	// Toggle option
 	".toggle-option__content-area" {
 		spacing: 6

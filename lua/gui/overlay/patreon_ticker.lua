@@ -17,8 +17,11 @@ local Element = util.register_class("gui.SupporterTicker", gui.Base)
 function Element:OnInitialize()
 	gui.Base.OnInitialize(self)
 	self:ApplySize(256, 64)
+	self:SetAutoSizeToContents(false, true)
+	self:AddStyleClass("supporter-ticker")
 
 	self.m_marquee = gui.create("marquee", self)
+		:AddStyleClass("supporter-ticker__marquee")
 	self.m_marquee:SetMoveSpeed(20)
 end
 function Element:Clear()
@@ -26,21 +29,16 @@ function Element:Clear()
 end
 function Element:AddSupporter(name, color, priority)
 	local elText = gui.create("WIText")
-	elText:SetText(name .. ", ")
-	elText:AddStyleClass("input-field__text")
+		:SetText(name .. ", ")
+		:AddStyleClass("info-bar-supporter-ticker-text")
 	if color ~= nil then
 		time.create_simple_timer(0.0, function()
 			if elText:IsValid() then
 				elText:SetColor(color)
 			end
 		end)
-	end
+	else elText:AddStyleClass("info-bar-supporter-ticker-text--default") end
 	self.m_marquee:AddElement(elText)
-end
-function Element:OnSizeChanged(w, h)
-	if util.is_valid(self.m_marquee) then
-		self.m_marquee:ApplyWidth(w)
-	end
 end
 function Element:OnUpdate()
 	self.m_marquee:Update()
@@ -53,24 +51,21 @@ util.register_class("gui.PatreonTicker", gui.Base)
 function gui.PatreonTicker:OnInitialize()
 	gui.Base.OnInitialize(self)
 
+	self:SetAutoSizeToContents(false, true)
 	self.m_contents = gui.create_hbox(self)
-	-- self.m_contents:SetAutoFillContents(true)
+		:AddStyleClass("supporter-ticker__content-area")
 
-	local patronTickerLabel = gui.create("WIText", self)
-	patronTickerLabel:SetText(locale.get_text("pfm_patrons") .. ":")
-	patronTickerLabel:AddStyleClass("input-field__text")
-	patronTickerLabel:SetY(5)
-	patronTickerLabel:SetX(5)
-	patronTickerLabel:SetVerticalAlignment(gui.ALIGNMENT_CENTER)
+	local patronTickerLabel = gui.create("WIText", self.m_contents)
+		:SetText(locale.get_text("pfm_patrons") .. ":")
 	self.m_patronTickerLabel = patronTickerLabel
 
-	local icon = gui.create("WITexturedRect", self)
-	icon:SetSize(14, 14)
-	icon:SetMaterial("gui/pfm/icon_item_visible_off")
-	icon:SetMouseInputEnabled(true)
-	icon:SetCursor(gui.CURSOR_SHAPE_HAND)
-	icon:SetMouseInputEnabled(true)
-	icon:SetVerticalAlignment(gui.ALIGNMENT_CENTER)
+	local icon = gui.create("WITexturedRect", self.m_contents)
+		:AddStyleClass("button__icon")
+		:AddStyleClass("button__icon--eye-fill")
+		:AddStyleClass("supporter-ticker__visibility-icon")
+		:SetMouseInputEnabled(true)
+		:SetCursor(gui.CURSOR_SHAPE_HAND)
+		:SetMouseInputEnabled(true)
 	icon:AddCallback("OnMouseEvent", function(el, button, state, mods)
 		if button == input.MOUSE_BUTTON_LEFT then
 			if state == input.STATE_PRESS then
@@ -84,15 +79,7 @@ function gui.PatreonTicker:OnInitialize()
 	end)
 	self.m_icon = icon
 
-	local patronTicker = gui.create(
-		"supporter_ticker",
-		self,
-		patronTickerLabel:GetWidth(),
-		5,
-		self:GetWidth() - patronTickerLabel:GetWidth(),
-		self:GetHeight()
-	)
-	patronTicker:SetAnchor(0, 0, 1, 1)
+	local patronTicker = gui.create("supporter_ticker", self.m_contents)
 	self.m_patronTicker = patronTicker
 
 	self.m_curlRequests = {}
@@ -124,9 +111,14 @@ function gui.PatreonTicker:SetShowInactiveSupporters(shouldShow)
 		return
 	end
 	self.m_shouldShowInactiveSupporters = shouldShow
-	local sf = shouldShow and "on" or "off"
-	self.m_icon:SetMaterial("gui/pfm/icon_item_visible_" .. sf)
+
+	self.m_icon:RemoveStyleClass("button__icon--eye-fill")
+	self.m_icon:RemoveStyleClass("button__icon--eye-slash")
+	if(shouldShow) then self.m_icon:AddStyleClass("button__icon--eye-fill")
+	else self.m_icon:AddStyleClass("button__icon--eye-slash") end
+	
 	self.m_icon:SetTooltip(gui.Loc("pfm_supporter_ticker_show_" .. (shouldShow and "active" or "inactive")))
+	self.m_icon:RefreshSkin()
 	self:UpdateSupporterList()
 end
 function gui.PatreonTicker:ShouldShowInactiveSupporters()
@@ -159,21 +151,9 @@ function gui.PatreonTicker:OnRemove()
 	end
 end
 function gui.PatreonTicker:UpdateTicker()
-	for _, el in ipairs(self.m_patronTicker.m_marquee:GetElements()) do
-		if el:IsValid() then
-			el:SizeToContents(true, true, gui.CHANGE_SOURCE_LAYOUT)
-		end
-	end
 	self.m_patronTicker.m_marquee:Rearrange()
-	self.m_patronTicker.m_marquee:Reset()
+	-- self.m_patronTicker.m_marquee:Reset()
 	self.m_patronTicker:Update()
-
-	self.m_icon:ApplyX(self.m_patronTickerLabel:GetRight() + 6)
-	local offset = 10
-	self.m_patronTicker:ApplyX(self.m_icon:GetRight() + offset)
-	self.m_patronTicker:ApplyWidth(self:GetWidth() - self.m_patronTicker:GetX())
-
-	self.m_patronTicker:SetAnchor(0, 0, 1, 1)
 end
 function gui.PatreonTicker:OnSizeChanged(w, h)
 	self:UpdateTicker()
@@ -201,14 +181,13 @@ function gui.PatreonTicker:UpdateSupporterList()
 		end
 	end
 	local text = ""
-	local color = Color(220, 220, 220)
 	local colorSpecial = Color.Orange
 	for i, patronInfo in ipairs(filtered) do
 		--[[if patronInfo[2] ~= nil then
 			color = Color.CreateFromHexColor(patronInfo[2]:sub(2))
 		end]]
 		if patronInfo.name ~= nil then
-			local supporterColor = color
+			local supporterColor
 			local flags = patronInfo.flags or 0
 			if patronInfo.color ~= nil then
 				supporterColor = Color.CreateFromHexColor(patronInfo.color:sub(2))

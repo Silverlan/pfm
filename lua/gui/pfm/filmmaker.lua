@@ -134,18 +134,8 @@ function gui.WIFilmmaker:OnInitialize()
 	local infoBar = self:GetInfoBar()
 
 	local infoBarContents = infoBar:GetContents()
-	local patronTickerContainer = gui.create(
-		"patreon_ticker",
-		infoBarContents,
-		0,
-		0,
-		infoBarContents:GetWidth(),
-		infoBarContents:GetHeight(),
-		0,
-		0,
-		1,
-		1
-	)
+	local patronTickerContainer = gui.create("patreon_ticker", infoBarContents)
+		:AddStyleClass("info-bar__supporter-ticker")
 	patronTickerContainer:SetQueryUrl("https://pragma-engine.com/queries/get_supporters.php")
 	self.m_supporterTicker = patronTickerContainer
 	local engineInfo = engine.get_info()
@@ -158,8 +148,6 @@ function gui.WIFilmmaker:OnInitialize()
 	if(engineInfo.discordURL ~= nil) then
 		infoBar:AddIcon("third_party/discord_logo_small", engineInfo.discordURL, "Discord")
 	end
-
-	infoBar:Update()
 
 	local sceneCreateInfo = ents.SceneComponent.CreateInfo()
 	sceneCreateInfo.sampleCount = prosper.SAMPLE_COUNT_1_BIT
@@ -713,37 +701,30 @@ function gui.WIFilmmaker:ShowCloseConfirmation(action, callActionOnCancel)
 		end
 	)
 end
-function gui.WIFilmmaker:AddUndoMessage(msg)
-	util.remove({ self.m_undoMessageElement, self.m_undoMessageTimer })
+function gui.WIFilmmaker:AddUndoMessage(msg, kind)
 	local infoBar = self:GetInfoBar()
+	if util.is_valid(infoBar) == false then
+		return
+	end
 
-	local msgEl = gui.create("WIRect")
-	msgEl:SetHeight(infoBar:GetHeight())
-	msgEl:SetColor(Color(54, 54, 54))
-	self.m_undoMessageElement = msgEl
-	msgEl:AddCallback("OnRemove", function()
-		if infoBar:IsValid() then
-			infoBar:ScheduleUpdate()
-		end
-	end)
+	local el = self.m_undoMessageElement
+	if util.is_valid(el) == false then
+		el = gui.create("info_bar_message")
+		el:AddCallback("OnRemove", function()
+			if util.is_valid(infoBar) then
+				infoBar:ScheduleUpdate()
+			end
+		end)
+		infoBar:AddRightElement(el, 0)
+		self.m_undoMessageElement = el
+	end
 
-	local elText = gui.create("WIText", msgEl)
-	elText:SetText(msg)
-	elText:SetVerticalAlignment(gui.ALIGNMENT_CENTER)
-	elText:SetX(10)
-	msgEl:SetWidth(elText:GetWidth() + 20)
-	infoBar:AddRightElement(msgEl, 0)
+	el:SetKind(kind or "undo")
+	el:SetText(msg)
+	el:SetLifetime(5)
 	infoBar:Update()
 
-	self.m_undoMessageTimer = time.create_timer(5, 0, function()
-		if self:IsValid() == false then
-			return
-		end
-		util.remove(self.m_undoMessageElement)
-	end)
-	self.m_undoMessageTimer:Start()
-
-	return msgEl
+	return el
 end
 function gui.WIFilmmaker:GetManagerEntity()
 	return self.m_pfmManager
