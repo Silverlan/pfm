@@ -4,10 +4,6 @@
 include("controls/slider/cursor.lua")
 
 util.register_class("gui.PFMLocator", gui.Base)
-
-function gui.PFMLocator:__init()
-	gui.Base.__init(self)
-end
 function gui.PFMLocator:OnInitialize()
 	gui.Base.OnInitialize(self)
 

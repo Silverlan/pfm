@@ -14,28 +14,21 @@ gui.PFMColorSelector.COLOR_MODE_RGB = 0
 gui.PFMColorSelector.COLOR_MODE_HSV = 1
 gui.PFMColorSelector.COLOR_MODE_HEX = 2
 
-function gui.PFMColorSelector:__init()
-	gui.Base.__init(self)
-end
 function gui.PFMColorSelector:OnInitialize()
 	gui.Base.OnInitialize(self)
 
-	self:ApplySize(192, 270)
-
-	local bg = gui.create("WIRect", self, 0, 0, self:GetWidth(), self:GetHeight(), 0, 0, 1, 1)
-	bg:AddStyleClass("background")
-
-	local bgOutline = gui.create("WIOutlinedRect", bg)
-	bgOutline:SetAlignment(gui.ALIGNMENT_FILL)
-	bgOutline:AddStyleClass("outline")
+	self:AddStyleClass("color-selector")
+	self:SetAutoSizeToContents(true)
+	self:SetMouseInputEnabled(true)
 
 	self.m_contents = gui.create_hbox(self)
-
+		:AddStyleClass("color-selector__content-area")
 	self.m_coreContents = gui.create_vbox(self.m_contents)
-	-- self.m_coreContents:SetAutoFillContentsToWidth(true)
+		:AddStyleClass("color-selector__core")
 
-	local selectorContents = gui.create_hbox(self.m_coreContents)
-	self.m_colorWheel = gui.create("pfm_color_wheel", selectorContents)
+	local picker = gui.create_hbox(self.m_coreContents)
+		:AddStyleClass("color-selector__picker")
+	self.m_colorWheel = gui.create("pfm_color_wheel", picker)
 	self.m_colorWheel:AddCallback("OnUserInputStarted", function()
 		self:CallCallbacks("OnUserInputStarted")
 	end)
@@ -53,8 +46,8 @@ function gui.PFMColorSelector:OnInitialize()
 
 		self.m_skipCallbacks = nil
 	end)
-	self.m_colorWheel:SetSize(256, 256)
-	local brightnessSlider = gui.create("pfm_brightness_slider", selectorContents)
+	local brightnessSlider = gui.create("pfm_brightness_slider", picker)
+		:AddStyleClass("color-selector__brightness")
 	brightnessSlider:AddCallback("OnBrightnessChanged", function(el, brightness)
 		if self.m_skipCallbacks == true then
 			return
@@ -75,28 +68,24 @@ function gui.PFMColorSelector:OnInitialize()
 	brightnessSlider:AddCallback("OnUserInputEnded", function()
 		self:CallCallbacks("OnUserInputEnded")
 	end)
-	selectorContents:Update()
-	brightnessSlider:SetHeight(selectorContents:GetHeight())
-	brightnessSlider:SetAnchor(1, 0, 1, 1)
 	self.m_brightnessSlider = brightnessSlider
-	self.m_coreContents:SetWidth(selectorContents:GetWidth())
 
 	self.m_colorRect = gui.create("WIRect", self.m_coreContents)
 	self.m_colorRect:SetHeight(24)
 
 	-- ColorMode
-	local colorMode = gui.create("WIDropDownMenu", self.m_coreContents)
-	colorMode:AddOption(locale.get_text("rgb"), tostring(gui.PFMColorSelector.COLOR_MODE_RGB))
-	colorMode:AddOption(locale.get_text("hsv"), tostring(gui.PFMColorSelector.COLOR_MODE_HSV))
-	colorMode:AddOption(locale.get_text("hex"), tostring(gui.PFMColorSelector.COLOR_MODE_HEX))
-	colorMode:Wrap("editable_entry"):SetText(locale.get_text("color_mode"))
-	colorMode:AddCallback("OnOptionSelected", function(el, option)
-		local mode = tonumber(colorMode:GetOptionValue(colorMode:GetSelectedOption()))
-		self:SetColorMode(mode)
-	end)
+	local modes = gui.create_hbox(self.m_coreContents):AddStyleClass("color-selector__modes")
+	local group = gui.PFMButtonGroup(modes, false)
+	self.m_modeButtons = {}
+	for _, m in ipairs({{gui.PFMColorSelector.COLOR_MODE_RGB, "rgb"}, {gui.PFMColorSelector.COLOR_MODE_HSV, "hsv"}, {gui.PFMColorSelector.COLOR_MODE_HEX, "hex"}}) do
+		self.m_modeButtons[m[1]] = group:AddGenericButton(locale.get_text(m[2]), function()
+			self:SetColorMode(m[1])
+			return true
+		end)
+	end
 
 	-- Preset
-	local presetColorTable = self:GetPresetColors()
+	--[[local presetColorTable = self:GetPresetColors()
 	local preset = gui.create("WIDropDownMenu", self.m_coreContents)
 	local function reset_color()
 		if self.m_origColor == nil then
@@ -136,8 +125,42 @@ function gui.PFMColorSelector:OnInitialize()
 			self:CallCallbacks("OnUserInputEnded")
 		end
 	end)
-	self.m_preset = preset
+	self.m_preset = preset]]
 	--preset:Wrap("editable_entry"):SetText(locale.get_text("preset"))
+
+	local quick = {{Color.Black, "black"}, {Color.DimGray, "dim_gray"}, {Color.Gray, "gray"}, {Color.Silver, "silver"}, {Color.Gainsboro, "gainsboro"}, {Color.White, "white"},
+		{Color.Red, "red"}, {Color.OrangeRed, "orange_red"}, {Color.Orange, "orange"}, {Color.Gold, "gold"}, {Color.Yellow, "yellow"}, {Color.YellowGreen, "yellow_green"},
+		{Color.LimeGreen, "lime_green"}, {Color.Green, "green"}, {Color.SeaGreen, "sea_green"}, {Color.Teal, "teal"}, {Color.Cyan, "cyan"}, {Color.DodgerBlue, "dodger_blue"},
+		{Color.Blue, "blue"}, {Color.Navy, "navy"}, {Color.Purple, "purple"}, {Color.Magenta, "magenta"}, {Color.HotPink, "hot_pink"}, {Color.Brown, "brown"}}
+	local presets = gui.create_vbox(self.m_coreContents)
+		:AddStyleClass("color-selector__presets")
+	local row
+	for i, p in ipairs(quick) do
+		if (i - 1) % 12 == 0 then row = gui.create_hbox(presets)
+			:AddStyleClass("color-selector__presets-row") end
+		local col = p[1]
+		local sw = gui.create("WIRect", row)
+			:AddStyleClass("color-selector__swatch")
+		sw:SetColor(col)
+		sw:SetTooltip(locale.get_text("color_preset_" .. p[2]))
+		sw:SetMouseInputEnabled(true)
+		sw:AddCallback("OnCursorEntered", function()          -- hover previews, as before
+			self.m_origColor = self.m_origColor or self:GetSelectedColorRGB()
+			self:SelectColor(col)
+		end)
+		sw:AddCallback("OnCursorExited", function()
+			if self.m_origColor ~= nil then self:SelectColor(self.m_origColor); self.m_origColor = nil end
+		end)
+		sw:AddCallback("OnMouseEvent", function(el, button, state)
+			if button == input.MOUSE_BUTTON_LEFT and state == input.STATE_PRESS then
+				self.m_origColor = nil                        -- commit the previewed color
+				self:SelectColor(col)
+				self:CallCallbacks("OnUserInputEnded")
+				return util.EVENT_REPLY_HANDLED
+			end
+			return util.EVENT_REPLY_UNHANDLED
+		end)
+	end
 
 	local function create_slider(text, min, max, fApply)
 		local slider = gui.create("pfm_slider", self.m_coreContents)
@@ -205,34 +228,53 @@ function gui.PFMColorSelector:OnInitialize()
 	end)
 
 	local teHex = gui.create("WITextEntry", self.m_coreContents)
+	local function normalize_hex(str)
+		str = str:match("^%s*#?(%x+)%s*$")
+		if str == nil then return nil end
+		if #str == 3 then str = str:gsub("%x", "%0%0") end
+		return (#str == 6) and str or nil
+	end
 	teHex:AddCallback("OnTextEntered", function(pEntry)
+		local hex = normalize_hex(pEntry:GetText())
+		pEntry:SetState(gui.STATE_ERROR, hex == nil)
+		if hex == nil then return end
 		self.m_skipCallbacks = true
-
-		self:UpdateColor(pEntry:GetText())
-		self:UpdateWheel()
-		self:UpdateBrightnessSlider()
-		self:UpdateSliders()
-
+		self:UpdateColor(hex)
+		self:UpdateWheel(); self:UpdateBrightnessSlider(); self:UpdateSliders()
 		self.m_skipCallbacks = nil
-
 		self:CallCallbacks("OnUserInputEnded")
 	end)
-	local teHexWrapper = teHex:Wrap("editable_entry")
-	teHexWrapper:SetVisible(false)
-	teHexWrapper:SetText(locale.get_text("hex"))
 	self.m_teHex = teHex
-	self.m_teHexWrapper = teHexWrapper
+
+	local preview = gui.create_hbox(self.m_coreContents)
+		:AddStyleClass("color-selector__preview")
+	self.m_previewOriginal = gui.create("WIRect", preview)
+		:AddStyleClass("color-selector__preview-original")
+	self.m_colorRect = gui.create("WIRect", preview)
+		:AddStyleClass("color-selector__preview-current")
+	self.m_previewOriginal:SetMouseInputEnabled(true)
+	self.m_previewOriginal:AddCallback("OnMouseEvent", function(el, button, state)
+		if button == input.MOUSE_BUTTON_LEFT and state == input.STATE_PRESS and self.m_originalColor then
+			self:SelectColor(self.m_originalColor)
+			self:CallCallbacks("OnUserInputEnded")
+			return util.EVENT_REPLY_HANDLED
+		end
+		return util.EVENT_REPLY_UNHANDLED
+	end)
 
 	self:SelectColor(Color.White)
 	self:SetColorMode(gui.PFMColorSelector.COLOR_MODE_RGB)
-	colorMode:SelectOption(0)
-
-	self.m_coreContents:Update()
-	self.m_contents:Update()
-	self:SizeToContents()
 end
-function gui.PFMColorSelector:SetColorMode(colorMode)
-	self.m_colorMode = colorMode
+function gui.PFMColorSelector:SetOriginalColor(color)
+	self.m_originalColor = color
+	self.m_previewOriginal:SetColor(color)
+end
+function gui.PFMColorSelector:MouseCallback() return util.EVENT_REPLY_HANDLED end
+function gui.PFMColorSelector:SetColorMode(mode)
+	self.m_colorMode = mode
+	for k, bt in pairs(self.m_modeButtons or {}) do
+		if util.is_valid(bt) then bt:SetActivated(k == mode) end
+	end
 	self:UpdateSliders()
 end
 function gui.PFMColorSelector:UpdateSliders()
@@ -243,8 +285,6 @@ function gui.PFMColorSelector:UpdateSliders()
 	self.m_hueSlider:SetVisible(self.m_colorMode == gui.PFMColorSelector.COLOR_MODE_HSV)
 	self.m_saturationSlider:SetVisible(self.m_colorMode == gui.PFMColorSelector.COLOR_MODE_HSV)
 	self.m_valueSlider:SetVisible(self.m_colorMode == gui.PFMColorSelector.COLOR_MODE_HSV)
-
-	self.m_teHexWrapper:SetVisible(self.m_colorMode == gui.PFMColorSelector.COLOR_MODE_HEX)
 
 	self.m_redSlider:SetValue(self.m_colorRGB.r)
 	self.m_greenSlider:SetValue(self.m_colorRGB.g)
@@ -285,7 +325,7 @@ end
 function gui.PFMColorSelector:SetBrightness(brightness)
 	local col = self.m_colorHSV
 	col.v = brightness
-	self:SetColor(col)
+	self:SelectColor(col)
 end
 function gui.PFMColorSelector:GetBrightness()
 	return self.m_colorHSV.v
@@ -304,7 +344,7 @@ function gui.PFMColorSelector:UpdateColor(color)
 	end
 	self.m_colorRect:SetColor(self.m_colorRGB)
 
-	local presetColorTable = self:GetPresetColors()
+	--[[local presetColorTable = self:GetPresetColors()
 	local bestMatch
 	local bestMatchDist
 	for i, cdata in ipairs(presetColorTable) do
@@ -318,12 +358,12 @@ function gui.PFMColorSelector:UpdateColor(color)
 		self.m_skipPresetCallback = true
 		self.m_preset:SelectOption(bestMatch)
 		self.m_skipPresetCallback = nil
-	end
+	end]]
 
 	self:CallCallbacks("OnColorChanged")
 end
 function gui.PFMColorSelector:GetSelectedColor()
-	return self.m_color
+	return self.m_colorRGB
 end
 local presetColors = {
 	-- Pink Colors

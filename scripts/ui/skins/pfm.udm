@@ -1313,6 +1313,47 @@
 		color: "#000000"
 	}
 
+	// Color Selector
+	".color-selector" {
+		background: {
+			color: "$COLOR_BG_PANEL"
+			borderThickness: 1
+			borderColor: "$COLOR_BORDER_SUBTLE"
+			cornerRadii: [6, 6, 6, 6]
+		}
+	}
+	".color-selector__content-area" { padding: 12 }
+	".color-selector__core"   { spacing: 10  alignItems: "stretch" }
+	".color-selector__picker" { spacing: 10  alignItems: "stretch" }
+	".color-wheel" { width: 200  height: 200 }
+	".color-selector__brightness" { width: 16 }
+	".color-selector__modes" { height: 28 }
+	".color-selector__modes .button" { flex: 1  height: 28 }
+	".color-selector__preview" { height: 28 }
+	".color-selector__preview-original" { flex: 1  height: 28  outlineWidth: 1  outlineColor: "$COLOR_BORDER_SUBTLE"  cursor: "hand" }
+	".color-selector__preview-current"  { flex: 1  height: 28  outlineWidth: 1  outlineColor: "$COLOR_BORDER_SUBTLE" }
+	".color-selector__presets"     { spacing: 4 }
+	".color-selector__presets-row" { spacing: 4 }
+	".color-selector__swatch" {
+		width: 18
+		height: 18
+		outlineWidth: 1
+		outlineColor: "$COLOR_BORDER_SUBTLE"
+		cursor: "hand"
+		transition: { outlineColor: "$DURATION_FAST" }
+	}
+	".color-selector__swatch:hover" { outlineColor: "$COLOR_ACCENT" }
+
+	// Invalid hex input
+	".text-entry:error" {
+		background: {
+			color: "$COLOR_BG_INPUT"
+			borderThickness: 1
+			borderColor: "$COLOR_ERROR"
+			cornerRadii: [4, 4, 4, 4]
+		}
+	}
+
 	// Window
 	".window" {
 		backgroundColor: "$COLOR_BG_PANEL"

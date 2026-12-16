@@ -5,14 +5,11 @@ include("/gui/pfm/locator.lua")
 include("/shaders/pfm/color_wheel.lua")
 
 util.register_class("gui.PFMColorWheel", gui.Base)
-
-function gui.PFMColorWheel:__init()
-	gui.Base.__init(self)
-end
 function gui.PFMColorWheel:OnInitialize()
 	gui.Base.OnInitialize(self)
 
 	self:ApplySize(150, 150)
+	self:AddStyleClass("color-wheel")
 	local tex = gui.create("WITexturedRect", self, 0, 0, self:GetWidth(), self:GetHeight(), 0, 0, 1, 1)
 	-- The material doesn't matter due to our custom shader, but we do need to specify one
 	tex:SetMaterial("white")
@@ -23,6 +20,7 @@ function gui.PFMColorWheel:OnInitialize()
 	end
 
 	local locator = gui.create("pfm_locator", self)
+		:AddStyleClass("color-wheel__cursor")
 	locator:SetMouseInputEnabled(true)
 	locator:SetCursorMovementCheckEnabled(true)
 	locator:AddCallback("OnMouseEvent", function(el, button, state, mods)
@@ -42,9 +40,8 @@ function gui.PFMColorWheel:OnInitialize()
 			return util.EVENT_REPLY_UNHANDLED
 		end
 		local pos = self:GetCursorPos()
-
 		local deg, l = self:CoordinatesToCircleOffset(pos.x, pos.y)
-		self:SetCursorPos(deg, l)
+		self:SetCursorPos(deg, l / self:GetMaxCursorRadius())
 		return util.EVENT_REPLY_HANDLED
 	end)
 	self.m_locator = locator
@@ -99,23 +96,16 @@ function gui.PFMColorWheel:CircleOffsetToCoordinates(offset, distFromCenter)
 	return Vector2(x, y)
 end
 function gui.PFMColorWheel:GetColorAtCursor()
-	local pos = self.m_locator:GetPos()
-	pos.x = pos.x + self.m_locator:GetWidth() / 2.0
-	pos.y = pos.y + self.m_locator:GetHeight() / 2.0
-
-	local xMin = self.m_locator:GetWidth() / 2.0
-	local xMax = self:GetWidth() - self.m_locator:GetWidth() / 2.0
-
-	local yMin = self.m_locator:GetHeight() / 2.0
-	local yMax = self:GetHeight() - self.m_locator:GetHeight() / 2.0
-
-	local x = (pos.x - xMin) / (xMax - xMin)
-	local y = (pos.y - yMin) / (yMax - yMin)
-	return self:GetColorAtCoordinates(x * self:GetWidth(), y * self:GetHeight())
+	local brightness = self:GetBrightness()
+	if(self.m_hue == nil or self.m_sat == nil or brightness == nil) then return end
+	return util.HSVColor(self.m_hue, self.m_sat, brightness)
 end
 function gui.PFMColorWheel:GetColorAtCoordinates(x, y)
 	local deg, l = self:CoordinatesToCircleOffset(x, y)
 	return util.HSVColor(deg, l, self:GetBrightness())
+end
+function gui.PFMColorWheel:OnSizeChanged()
+	if util.is_valid(self.m_locator) then self:PlaceLocator() end
 end
 function gui.PFMColorWheel:GetSelectedColorCoordinates()
 	local pos = self.m_locator:GetPos()
@@ -123,15 +113,17 @@ function gui.PFMColorWheel:GetSelectedColorCoordinates()
 	pos.y = pos.y + self.m_locator:GetHeight() / 2.0
 	return pos
 end
-function gui.PFMColorWheel:SetCursorPos(degree, l)
-	-- Assumes that aspect ratio of the color wheel is 1:1
-	local maxDist = (self:GetWidth() - self.m_locator:GetWidth()) / self:GetWidth()
-	l = math.min(l, maxDist)
-
-	local pos = self:CircleOffsetToCoordinates(degree, l)
-	pos.x = pos.x - self.m_locator:GetWidth() / 2.0
-	pos.y = pos.y - self.m_locator:GetHeight() / 2.0
-	self.m_locator:SetPos(pos)
+function gui.PFMColorWheel:GetMaxCursorRadius()
+	return math.max((self:GetWidth() - self.m_locator:GetWidth()) / self:GetWidth(), 0.0001)
+end
+function gui.PFMColorWheel:PlaceLocator()
+	local pos = self:CircleOffsetToCoordinates(self.m_hue, self.m_sat * self:GetMaxCursorRadius())
+	self.m_locator:SetPos(pos.x - self.m_locator:GetWidth() / 2.0, pos.y - self.m_locator:GetHeight() / 2.0)
+end
+function gui.PFMColorWheel:SetCursorPos(degree, saturation)
+	self.m_hue = degree
+	self.m_sat = math.clamp(saturation, 0.0, 1.0)
+	self:PlaceLocator()
 	self:UpdateColor()
 end
 function gui.PFMColorWheel:SelectColor(color)

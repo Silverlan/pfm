@@ -40,7 +40,7 @@ function Element:GetCursor()
 end
 function Element:SetDefault(default)
 	self.m_default = default
-	self:SetValue(default)
+	-- self:SetValue(default)
 	self:Update()
 end
 function Element:SetStepSize(stepSize)

@@ -166,7 +166,10 @@ end
 function Element:SetRange(min, max, optDefault)
 	self:SetLeftRange(min, max, optDefault)
 	self:SetRightRange(min, max, optDefault)
+	if(optDefault) then self:SetDefault(optDefault) end
 	self:UpdateStepSize()
+	
+	self:SetValueAndUpdateRange(self:GetValue(), true)
 end
 function Element:GetRange()
 	local bar = self:GetLeftSliderBar()
@@ -295,11 +298,11 @@ function Element:CreateSliderRangeEditWindow(min, max, default, fOnClose)
 		end
 	end)
 
-	teMin = p:AddNumericEntryField(locale.get_text("min") .. ":", tostring(min))
-	teMax = p:AddNumericEntryField(locale.get_text("max") .. ":", tostring(max))
-	teDefault = p:AddNumericEntryField(locale.get_text("default") .. ":", tostring(default))
+	teMin = p:AddNumericEntryField(locale.get_text("min") .. ":", "min", tostring(min))
+	teMax = p:AddNumericEntryField(locale.get_text("max") .. ":", "max", tostring(max))
+	teDefault = p:AddNumericEntryField(locale.get_text("default") .. ":", "default", tostring(default))
 
-	p:SetWindowSize(Vector2i(202, 160))
+	p:SetWindowWidth(200)
 	p:Update()
 end
 function Element:OnThink()
@@ -328,32 +331,33 @@ function Element:OnUpdate()
 	end
 end
 function Element:MouseCallback(button, state, mods)
-	if state == input.STATE_RELEASE then
-		self.m_cursorTracker = nil
-		util.remove(self.m_elEntry)
-		local el = gui.create("WINumericEntry", self, 0, 0, self:GetWidth(), self:GetHeight(), 0, 0, 1, 1)
-		el:SetText(tostring(self:GetValue()))
-		el:SetStepArrowsEnabled(false)
-		el:AddCallback("OnTextEntered", function(...)
-			util.remove(el, true)
-			local val = tonumber(el:GetText()) or 0.0
-			self:CallCallbacks("OnUserInputStarted", self:GetValue())
-			self:SetValueAndUpdateRange(val, true)
-			self:CallCallbacks("OnUserInputEnded", val)
-		end)
-		el:AddCallback("OnFocusKilled", function()
-			util.remove(el, true)
-		end)
-		-- el:SetMaxLength(2)
-		el:RequestFocus()
-		-- el:SetCaretPos(#el:GetText())
-		self.m_elEntry = el
-		return util.EVENT_REPLY_HANDLED
-	end
 	if button == input.MOUSE_BUTTON_LEFT then
-		self.m_cursorTracker = gui.CursorTracker()
-		self:SetThinkingEnabled(true)
-		-- if(util.is_valid(self.m_sliderBarLower)) then self.m_sliderBarLower:GetCursor():InjectMouseInput(self.m_sliderBarLower:GetCursor():GetCursorPos(),button,state,mods) end
+		if state == input.STATE_PRESS then
+			self.m_cursorTracker = gui.CursorTracker()
+			self:SetThinkingEnabled(true)
+			-- if(util.is_valid(self.m_sliderBarLower)) then self.m_sliderBarLower:GetCursor():InjectMouseInput(self.m_sliderBarLower:GetCursor():GetCursorPos(),button,state,mods) end
+		else
+			self.m_cursorTracker = nil
+			util.remove(self.m_elEntry)
+			local el = gui.create("WINumericEntry", self, 0, 0, self:GetWidth(), self:GetHeight(), 0, 0, 1, 1)
+			el:SetText(tostring(self:GetValue()))
+			el:SetStepArrowsEnabled(false)
+			el:AddCallback("OnTextEntered", function(...)
+				util.remove(el, true)
+				local val = tonumber(el:GetText()) or 0.0
+				self:CallCallbacks("OnUserInputStarted", self:GetValue())
+				self:SetValueAndUpdateRange(val, true)
+				self:CallCallbacks("OnUserInputEnded", val)
+			end)
+			el:AddCallback("OnFocusKilled", function()
+				util.remove(el, true)
+			end)
+			-- el:SetMaxLength(2)
+			el:RequestFocus()
+			-- el:SetCaretPos(#el:GetText())
+			self.m_elEntry = el
+			return util.EVENT_REPLY_HANDLED
+		end
 		return util.EVENT_REPLY_HANDLED
 	elseif button == input.MOUSE_BUTTON_RIGHT and state == input.STATE_RELEASE then
 		local pContext = gui.open_context_menu(self)

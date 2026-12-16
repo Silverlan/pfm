@@ -66,6 +66,7 @@ function gui.PFMColorEntry:OpenColorSelector()
 	local parent = el:GetParent()
 	self.m_colorSelector = el
 	el:SelectColor(self:GetColor())
+	el:SetOriginalColor(self:GetColor())
 	local pos = parent:GetCursorPos()
 	pos.x = math.clamp(pos.x - el:GetWidth() / 2.0, 0, parent:GetWidth() - el:GetWidth())
 	pos.y = math.clamp(pos.y - el:GetHeight() / 2.0, 0, parent:GetHeight() - el:GetHeight())
