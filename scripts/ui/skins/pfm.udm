@@ -69,6 +69,17 @@
 			EASING_MOVE_MODE: "inOut"
 
 			CONTROL_HEIGHT: 32
+
+			// Scrollbar
+			COLOR_SCROLLBAR_THUMB: "#57606a"
+			ALPHA_SCROLLBAR_THUMB: 110
+			ALPHA_SCROLLBAR_THUMB_HOVER: 170
+			ALPHA_SCROLLBAR_THUMB_ACTIVE: 220
+			ALPHA_SCROLLBAR_TRACK: 150
+			SCROLLBAR_THICKNESS: 14
+			SCROLLBAR_THUMB: 6
+			SCROLLBAR_THUMB_HOVER: 10
+			DURATION_SLOW: 300
 		}
 		materials: {
 			"BUTTON" {
@@ -476,24 +487,97 @@
 		width: 7
 		height: 12
 	}
-	
-	".scrollbar" {
+
+	// Scroll container
+	".scroll-container__overlay" {
+		width: "100%"
+		height: "100%"
+	}
+
+	// Scrollbar
+	".scrollbar--vertical"   { width: "$SCROLLBAR_THICKNESS" }
+	".scrollbar--horizontal" { height: "$SCROLLBAR_THICKNESS" }
+
+	// Scrollbar is always visible when inline
+	".scrollbar--inline" {
 		backgroundColor: "$COLOR_BG_INSET"
 	}
 
-	".scrollbar__button" {
-		backgroundColor: "$COLOR_BG_RAISED"
+	// As overlay the scrollbar floats above the content
+	".scrollbar--overlay" {
+		background: {
+			color: "$COLOR_BG_INSET"
+			alpha: 0
+		}
+		transition: {
+			backgroundColor: "$DURATION_SLOW"
+			easing: "$EASING_STANDARD"
+		}
 	}
-	".scrollbar__slider-bar" {
-		backgroundColor: "$COLOR_BG_RAISED"
-		transition: { backgroundColor: "$DURATION_FAST" }
+	".scrollbar--overlay:hover" {
+		background: {
+			color: "$COLOR_BG_INSET"
+			alpha: "$ALPHA_SCROLLBAR_TRACK"
+		}
+		transition: {
+			backgroundColor: "$DURATION_FAST"
+			easing: "$EASING_STANDARD"
+		}
 	}
-	".scrollbar__slider-bar:hover" { backgroundColor: "$COLOR_SELECTED_HOVER" }
-	".scrollbar__slider-bar--horizontal" {
-		minWidth: 10
+
+	// Buttons are obsolete
+	".scrollbar__button" { visible: false }
+
+	".scrollbar__slider-bar--horizontal" { minWidth: 24 }
+	".scrollbar__slider-bar--vertical"   { minHeight: 24 }
+
+	".scrollbar__thumb" {
+		background: {
+			color: "$COLOR_SCROLLBAR_THUMB"
+			alpha: 0
+			cornerRadii: [3, 3, 3, 3]
+		}
+		transition: {
+			backgroundColor: "$DURATION_SLOW"
+			easing: "$EASING_STANDARD"
+		}
 	}
-	".scrollbar__slider-bar--vertical" {
-		minHeight: 10
+	".scrollbar__slider-bar--vertical .scrollbar__thumb" {
+		width: "$SCROLLBAR_THUMB"
+		height: "100%"
+		alignX: "center"
+	}
+	".scrollbar__slider-bar--horizontal .scrollbar__thumb" {
+		height: "$SCROLLBAR_THUMB"
+		width: "100%"
+		alignY: "center"
+	}
+	".scrollbar--revealed .scrollbar__thumb" {
+		background: {
+			color: "$COLOR_SCROLLBAR_THUMB"
+			alpha: "$ALPHA_SCROLLBAR_THUMB"
+			cornerRadii: [3, 3, 3, 3]
+		}
+		transition: {
+			backgroundColor: "$DURATION_FAST"
+			easing: "$EASING_STANDARD"
+		}
+	}
+	".scrollbar__slider-bar:hover .scrollbar__thumb" {
+		background: {
+			color: "$COLOR_SCROLLBAR_THUMB"
+			alpha: "$ALPHA_SCROLLBAR_THUMB_HOVER"
+			cornerRadii: [5, 5, 5, 5]
+		}
+	}
+	".scrollbar__slider-bar--vertical:hover .scrollbar__thumb" { width: "$SCROLLBAR_THUMB_HOVER" }
+	".scrollbar__slider-bar--horizontal:hover .scrollbar__thumb" { height: "$SCROLLBAR_THUMB_HOVER" }
+	".scrollbar__slider-bar--dragging .scrollbar__thumb" {
+		background: {
+			color: "$COLOR_SCROLLBAR_THUMB"
+			alpha: "$ALPHA_SCROLLBAR_THUMB_ACTIVE"
+			cornerRadii: [5, 5, 5, 5]
+		}
 	}
 
 	// Menu-bar
