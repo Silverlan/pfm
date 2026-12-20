@@ -1,6 +1,6 @@
 {
 	"theme" {
-		inherits: "pfm_layout"
+		inherits: "pfm/base/layout"
 		constants: {
 			// Text
 			STYLE_TEXT_PRIMARY:   "#24292f"
