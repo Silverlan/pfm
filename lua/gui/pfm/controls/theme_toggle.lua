@@ -8,9 +8,12 @@ function Element:OnInitialize()
 	gui.Base.OnInitialize(self)
 
 	self:ApplySize(12, 12)
+	self:SetAutoSizeToContents(true, false)
+	self:AddStyleClass("theme-toggle-container")
 
-	local el = gui.create("WITexturedRect", self, 0, 0, self:GetWidth(), self:GetHeight(), 0, 0, 1, 1)
-	el:AddStyleClass("theme-toggle--light")
+	local el = gui.create("WITexturedRect", self)
+	el:AddStyleClass("theme-toggle")
+	el:AddStyleClass("theme-toggle--dark")
 	self.m_icon = el
 
 	self:SetCursor(gui.CURSOR_SHAPE_HAND)
@@ -18,6 +21,8 @@ function Element:OnInitialize()
 
 	self.m_theme = Element.THEME_DARK
 	self:SetTooltip(gui.Loc("pfm_toggle_theme"))
+
+	if(console.get_convar_string("pfm_theme") == "light") then self:SetTheme("light") end
 end
 function Element:SetTheme(theme)
 	if theme == self.m_theme then
@@ -29,18 +34,13 @@ function Element:SetTheme(theme)
 
 	local skin
 	if theme == Element.THEME_DARK then
-		skin = "pfm"
-		self.m_icon:AddStyleClass("theme-toggle--light")
-	else
-		skin = "pfm_light"
+		skin = "dark"
 		self.m_icon:AddStyleClass("theme-toggle--dark")
+	else
+		skin = "light"
+		self.m_icon:AddStyleClass("theme-toggle--light")
 	end
-	gui.load_skin(skin)
-
-	local pm = tool.get_filmmaker()
-	if util.is_valid(pm) then
-		tool.get_filmmaker():SetSkin(skin)
-	end
+	console.run("pfm_theme", skin)
 end
 function Element:Toggle()
 	if self.m_theme == Element.THEME_DARK then

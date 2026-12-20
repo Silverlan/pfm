@@ -64,12 +64,10 @@ function Element:AddVersionInfo(identifier, version, gitInfoPath)
 	local elBeta = gui.create("WIText")
 	elBeta:SetParent(elRightContents, 0)
 	elBeta:AddStyleClass("beta_info")
-	elBeta:SetText("BETA | ")
+	elBeta:SetText("BETA |")
 
-	local el = gui.create("WIBase", elRightContents)
-	el:SetParent(elRightContents, 0)
-
-	local elToggle = gui.create("pfm_theme_toggle", el)
+	local elToggle = gui.create("pfm_theme_toggle", elRightContents)
+	elToggle:SetParent(elRightContents, 0)
 end
 function Element:GetWorldAxesGizmo()
 	return self.m_worldAxesGizmo
