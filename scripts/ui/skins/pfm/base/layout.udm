@@ -1,6 +1,30 @@
 {
 	"theme" {
 		inherits: "layout"
+		materials: {
+			"ICON_DARK_MODE" {
+				"textures"
+				{
+					"albedo_map" {
+						texture: "gui/pfm/icons/dark-mode-toggle"
+						cache: false
+						width: 36
+						height: 18
+					}
+				}
+			}
+			"ICON_LIGHT_MODE" {
+				"textures"
+				{
+					"albedo_map" {
+						texture: "gui/pfm/icons/light-mode-toggle"
+						cache: false
+						width: 36
+						height: 18
+					}
+				}
+			}
+		}
 	}
 	".fill" {
 		width: "100%"
@@ -330,11 +354,18 @@
 	// gui/pfm/icon_nav_home_activated",
 
 	// Theme-toggle
+	".theme-toggle-container" {
+		height: "18"
+	}
+	".theme-toggle" {
+		width: "auto"
+		height: "100%"
+	}
 	".theme-toggle--light" {
-		material: "gui/pfm/icons/brightness-high-fill"
+		material: "$ICON_LIGHT_MODE"
 	}
 	".theme-toggle--dark" {
-		material: "gui/pfm/icons/moon-fill"
+		material: "$ICON_DARK_MODE"
 	}
 
 	// Image icon

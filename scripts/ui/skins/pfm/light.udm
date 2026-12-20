@@ -241,6 +241,11 @@
 		paddingY: 4
 	}
 
+	// Theme toggle
+	".theme-toggle" {
+		color: "$COLOR_BORDER"
+	}
+
 	// Table
 	".table" {
 		backgroundColor: "$COLOR_BG_APP"
@@ -679,6 +684,7 @@
 		alignItems: "center"
 		height: "100%"
 		paddingRight: 8
+		spacing: 4
 	}
 	".menu-item" {
 		height: 24
