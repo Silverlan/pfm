@@ -365,24 +365,25 @@ function gui.WIFilmmaker:UpdateSkin()
 	local theme = console.get_convar_string("pfm_theme")
 	if theme == "" then
 		if os.is_dark_mode() then
-			theme = "pfm"
+			theme = "dark"
 		else
-			theme = "pfm_light"
+			theme = "light"
 		end
 	end
-	local themeLoaded = gui.load_skin(theme)
+	local basePath = "pfm/"
+	local themeLoaded = gui.load_skin(basePath .. theme)
 	if(themeLoaded == false) then
 		if(theme ~= "pfm") then
-			self:LogWarn("Failed to load theme '" .. theme .. "'. Falling back to default theme 'pfm'.")
-			theme = "pfm"
-			themeLoaded = gui.load_skin(theme)
+			self:LogWarn("Failed to load theme '" .. theme .. "'. Falling back to default theme 'light'.")
+			theme = "light"
+			themeLoaded = gui.load_skin(basePath .. theme)
 		end
 		if(themeLoaded == false) then
-			self:LogErr("Failed to load default theme 'pfm'! Expect broken interface.")
+			self:LogErr("Failed to load default theme 'light'! Expect broken interface.")
 		end
 	end
 	self:LogInfo("Changing theme to '" .. theme .. "'...")
-	self:SetSkin(theme)
+	self:SetSkin(basePath .. theme)
 
 	-- Give it a second for the theme to be applied before we apply it to
 	-- secondary windows
