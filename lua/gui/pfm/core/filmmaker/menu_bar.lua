@@ -493,7 +493,7 @@ function Element:InitializeMenuBar()
 				end
 				self:ShowCloseConfirmation(function(res)
 					self:ShowLoadingScreen(true, locale.get_text("exiting"))
-					time.create_simple_timer(5.0, function()
+					time.create_simple_timer(0.0, function()
 						tool.close_filmmaker()
 						engine.shutdown()
 					end)
