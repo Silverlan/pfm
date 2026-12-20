@@ -81,12 +81,19 @@ end
 function PfmPrompt:OnSizeChanged(w, h)
 	gui.PFMWindow.OnSizeChanged(self, w, h)
 end
+local function get_buttons_width(box)
+	local w, n = 0, 0
+	for _, el in ipairs(box:GetChildren()) do
+		w = w + el:GetWidth()
+		n = n + 1
+	end
+	return w + math.max(n - 1, 0) * 5 -- .button-group spacing
+end
 function PfmPrompt:OnUpdate()
 	gui.PFMWindow.OnUpdate(self)
 	self.m_message:UpdateSubLines()
-	local w = math.max(self.m_message:GetTextWidth(), self.m_boxButtons:GetWidth())
-
-	self:SetWindowWidth(w +self:GetMarginSize() *2)
+	local w = math.max(self.m_message:GetTextWidth(), get_buttons_width(self.m_boxButtons))
+	self:SetWindowWidth(w + 20)
 end
 gui.register("pfm_prompt", PfmPrompt)
 
