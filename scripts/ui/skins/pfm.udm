@@ -12,7 +12,7 @@
 
 			// Surfaces
 			COLOR_BG_APP:         "#ffffff"
-			COLOR_BG_INSET:       "#f0f2f4"
+			COLOR_BG_INSET:       "#e8e8e8"
 			COLOR_BG_PANEL:       "#f6f8fa"
 			COLOR_BG_RAISED:      "#dddddd"
 			COLOR_BG_INPUT:       "#ffffff"
@@ -80,6 +80,11 @@
 			SCROLLBAR_THUMB: 6
 			SCROLLBAR_THUMB_HOVER: 10
 			DURATION_SLOW: 300
+
+			ROW_HEIGHT: 28
+			COLOR_SELECTION: "#d6e6fa"
+			COLOR_SELECTION_HOVER: "#c5dbf6"
+			COLOR_FOLDER: "#d4a017"
 		}
 		materials: {
 			"BUTTON" {
@@ -237,28 +242,114 @@
 	}
 
 	// Table
-	".table__row" {
-		height: 22
+	".table" {
+		backgroundColor: "$COLOR_BG_APP"
+		outlineColor: "$COLOR_BORDER_SUBTLE"
+		outlineWidth: 1
 	}
+	".table__row" { height: "$ROW_HEIGHT" }
+	".table__row--header" { backgroundColor: "$COLOR_BG_PANEL" }
+	".table__row--header::divider" {
+		type: "WIRect"
+		alignX: "stretch"
+		alignY: "bottom"
+		height: 1
+		color: "$COLOR_BORDER_SUBTLE"
+	}
+	".table__row--header .table__label" { color: "$COLOR_TEXT_MUTED" }
+	".table--sortable .table__row--header .table-cell:hover" {
+		backgroundColor: "$COLOR_HOVER"
+		cursor: "hand"
+	}
+	//".table--sortable .table__row--header .table-cell" {
+	//	backgroundColor: "$COLOR_BG_APP"
+	//}
+	".table-cell" {
+		paddingX: 8
+		spacing: 8
+		textAlign: "left"
+	}
+	".table-cell--right" { textAlign: "right" }
+	".table_sort_arrow" { color: "$COLOR_TEXT_MUTED" }
+
+	// Row states
 	".table__row--selectable::selection" {
 		type: "WIRect"
 		width: "100%"
 		height: "100%"
 		visible: false
-		color: "$COLOR_SELECTED"
+		color: "$COLOR_SELECTION"
 	}
 	".table__row--selectable:hover::selection" {
-		color: "$COLOR_HOVER"
+		color: "$COLOR_BG_INSET"
 		visible: true
 	}
 	".table__row--selectable:selected::selection" {
-		color: "$COLOR_SELECTED"
+		color: "$COLOR_SELECTION"
 		visible: true
 	}
 	".table__row--selectable:selected:hover::selection" {
-		color: "$COLOR_SELECTED_HOVER"
+		color: "$COLOR_SELECTION_HOVER"
 		visible: true
 	}
+
+	// File explorer
+	".file-explorer__icon-container" {
+		width: 23
+		height: 16
+		justifyContent: "center"
+	}
+	".file-explorer__icon" {
+		width: "auto"
+		height: "100%"
+		color: "$COLOR_ICON"
+	}
+	".file-explorer__icon--folder" {
+		material: "gui/pfm/icons/files/folder"
+		color: "$COLOR_FOLDER"
+	}
+	".file-explorer__icon--file" { material: "gui/pfm/icons/files/file" }
+	".file-explorer__icon--image" { material: "gui/pfm/icons/files/image-file" }
+	".file-explorer__icon--audio" { material: "gui/pfm/icons/files/music-file" }
+	".file-explorer__icon--video" { material: "gui/pfm/icons/files/video-file" }
+	".file-explorer__icon--model" { material: "gui/pfm/icons/3d-model" }
+	".file-explorer__icon--text" { material: "gui/pfm/icons/files/text-file" }
+	".file-explorer__secondary" { color: "$COLOR_TEXT_MUTED" }
+	".file-explorer__empty" {
+		color: "$COLOR_TEXT_MUTED"
+		alignX: "center"
+		alignY: "center"
+	}
+
+	// File dialog
+	".file-dialog" { backgroundColor: "$COLOR_BG_PANEL" }
+	".file-dialog__content-area" {
+		width: "100%"
+		height: "100%"
+		alignItems: "stretch"
+	}
+	".file-dialog__title-bar" {
+		height: 24
+		paddingX: 10
+		alignItems: "center"
+		backgroundColor: "$COLOR_BG_RAISED"
+	}
+	".file-dialog__body" {
+		flex: 1
+		width: "100%"
+		padding: 10
+		spacing: 8
+		alignItems: "stretch"
+	}
+	".file-dialog__path" { color: "$COLOR_TEXT_MUTED" }
+	".file-dialog__explorer" { flex: 1 }
+	".file-dialog__options" { }
+	".file-dialog__footer" {
+		spacing: 8
+		alignItems: "center"
+	}
+	".file-dialog__file-name" { flex: 1 }
+	".file-dialog__button" { width: 80 }
 
 	// Timeline 
 	".timeline__content-area" {
@@ -753,6 +844,7 @@
 		alignY: "center"
 		height: "100%"
 		alignItems: "center"
+		spacing: 4
 		paddingLeft: 2
 		paddingRight: 3
 		paddingBottom: 2
@@ -1356,10 +1448,6 @@
 	".sequence-filmstrip-shot__inner-contents" {
 		height: "100%"
 		flex: 1
-	}
-
-	"witablecell" {
-		height: 32
 	}
 
 	// Tutorial Slide
