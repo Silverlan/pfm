@@ -242,9 +242,8 @@
 	}
 
 	// Theme toggle
-	".theme-toggle" {
-		color: "$COLOR_BORDER"
-	}
+	".theme-toggle" { color: "$COLOR_BORDER" }
+	".theme-toggle:hover" { color: "$COLOR_TEXT_MUTED" }
 
 	// Table
 	".table" {
