@@ -874,6 +874,71 @@
 		color: "$COLOR_SELECTED_HOVER"
 	}
 
+	// Shader graph
+	".shader-node" {
+		background: {
+			color: "$COLOR_BG_PANEL"
+			borderThickness: 1
+			borderColor: "$COLOR_BORDER_SUBTLE"
+			cornerRadii: [6, 6, 6, 6]
+		}
+	}
+	".shader-node--selected" {
+		background: {
+			color: "$COLOR_BG_PANEL"
+			borderThickness: 1
+			borderColor: "$COLOR_ACCENT"
+			cornerRadii: [6, 6, 6, 6]
+		}
+	}
+
+	".shader-node .input-control-panel__content-area" {
+		paddingX: 1 // Small padding to make sure border isn't hidden
+	}
+
+	".graph-node-socket__ring" {
+		width: "100%"
+		height: "100%"
+		material: "gui/pfm/circle_filled"
+	}
+	".graph-node-socket .graph-node-socket__ring" { color: "$COLOR_BORDER" }
+	".graph-node-socket:hover .graph-node-socket__ring" { color: "$COLOR_ACCENT" }
+	".graph-node-socket__dot" {
+		width: 8
+		height: 8
+		alignX: "center"
+		alignY: "center"
+		material: "gui/pfm/circle_filled"
+		color: "$COLOR_SUCCESS"
+	}
+	".graph-node-socket .graph-node-socket__dot" { visible: false }
+	".graph-node-socket--linked .graph-node-socket__dot" { visible: true }
+
+	".graph-node__inputs .input-field__label-container" {
+		flex: 0.45
+		justifyContent: "start"
+	}
+	".graph-node__inputs .input-field__control-container" { flex: 0.55 }
+	".graph-node__outputs .input-field__label-container" {
+		flex: 1
+		justifyContent: "end"
+	}
+	".graph-node__outputs .input-field__control-container" { flex: 0 }
+
+	".shader-node__content-area" {
+		width: "100%"
+		alignItems: "stretch"
+	}
+	".shader-node__title-bar" {
+		height: 24
+		paddingX: 10
+		alignItems: "center"
+		background: {
+			color: "$COLOR_BG_RAISED"
+			cornerRadii: [6, 6, 0, 0]
+		}
+	}
+
 	// Input controls
 	".input-field" {
 		flex: 1

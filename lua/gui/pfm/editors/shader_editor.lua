@@ -68,7 +68,7 @@ function Element:OnInitialize()
 				if self:IsValid() == false then
 					return
 				end
-				local dialoge = gui.create_file_open_dialog(function(pDialoge, file)
+				local dialoge = pfm.create_file_open_dialog(function(pDialoge, file)
 					if self:IsValid() == false then
 						return
 					end
@@ -233,7 +233,7 @@ function Element:Save(filePath)
 	return res
 end
 function Element:SaveAs()
-	local dialoge = gui.create_file_save_dialog(function(pDialoge, file)
+	local dialoge = pfm.create_file_save_dialog(function(pDialoge, file)
 		if self:IsValid() == false then
 			return
 		end
