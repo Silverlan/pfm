@@ -48,6 +48,10 @@ pfm.get_active_font_set = function()
 	return console.get_convar_string("pfm_font")
 end
 
+pfm.reload_active_font_set = function()
+	pfm.set_active_font_set(pfm.get_active_font_set())
+end
+
 pfm.set_font_size_offset = function(offset)
 	console.run("pfm_font_size_offset", offset)
 end

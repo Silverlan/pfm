@@ -973,6 +973,12 @@ function Element:InitializeMenuBar()
 				console.run("pfm_font", fontSet)
 			end)
 		end
+		pSubMenu:AddItem(gui.Loc("reset"), function(pItem)
+			if util.is_valid(self) == false then
+				return
+			end
+			console.run("pfm_font", "")
+		end)
 		pItem:SetTooltip(gui.Loc("pfm_menu_font"))
 		pSubMenu:ScheduleUpdate()
 
@@ -981,7 +987,7 @@ function Element:InitializeMenuBar()
 		pSubMenu:SetName("font_size_menu")
 		pSubMenu:AddItem(gui.Loc("pfm_decrease_font_size"), function(pItem) pfm.decrease_font_size() end)
 		pSubMenu:AddItem(gui.Loc("pfm_increase_font_size"), function(pItem) pfm.increase_font_size() end)
-		pSubMenu:AddItem(gui.Loc("pfm_reset_font_size"), function(pItem) pfm.reset_font_size() end)
+		pSubMenu:AddItem(gui.Loc("reset"), function(pItem) pfm.reset_font_size() end)
 		pItem:SetTooltip(gui.Loc("font_size_menu_font"))
 		pSubMenu:ScheduleUpdate()
 
