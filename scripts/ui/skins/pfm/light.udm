@@ -1632,7 +1632,10 @@
 		height: "100%"
 		alignItems: "stretch"
 	}
-	".tabbed-panel__tab-bar" { backgroundColor: "$COLOR_BG_RAISED" }
+	".tabbed-panel__tab-bar" {
+		height: "$ROW_HEIGHT"
+		backgroundColor: "$COLOR_BG_RAISED"
+	}
 	".tabbed-panel__panels" {
 		flex: 1
 		backgroundColor: "$COLOR_BG_PANEL"
@@ -1652,6 +1655,18 @@
 	".tabbed-panel__tab--selected:hover" { backgroundColor: "$COLOR_BG_PANEL" }
 	".tabbed-panel__tab .tabbed-panel__tab-title" { color: "$COLOR_TEXT_MUTED" }
 	".tabbed-panel__tab--selected .tabbed-panel__tab-title" { color: "$STYLE_TEXT_PRIMARY" }
+
+	".tabbed-panel--secondary .tabbed-panel__tab-bar" { backgroundColor: "$COLOR_BG_PANEL" }
+	".tabbed-panel--secondary .tabbed-panel__tab" { backgroundColor: "$COLOR_BG_PANEL" }
+	".tabbed-panel--secondary .tabbed-panel__tab:hover" { backgroundColor: "$COLOR_HOVER" }
+	".tabbed-panel--secondary .tabbed-panel__tab--selected" { backgroundColor: "$COLOR_BG_APP" }
+	".tabbed-panel--secondary .tabbed-panel__tab--selected:hover" { backgroundColor: "$COLOR_BG_APP" }
+	".tabbed-panel--secondary .tabbed-panel__panels" { backgroundColor: "$COLOR_BG_APP" }
+
+	// Reduce height of scrollbar so that it doesn't cover the tabs
+	".tabbed-panel__tab-bar .scrollbar--horizontal" { height: 5 }
+	".tabbed-panel__tab-bar .scrollbar__slider-bar--horizontal .scrollbar__thumb" { height: 3 }
+	".tabbed-panel__tab-bar .scrollbar__slider-bar--horizontal:hover .scrollbar__thumb" { height: 5 }
 
 	// Shared dialog parts
 	".dialog__title-bar" {
@@ -1694,6 +1709,62 @@
 		visible: false
 	}
 	".tabbed-panel__tab--selected::indicator" { visible: true }
+
+	// Model editor panels
+	".model-editor" { backgroundColor: "$COLOR_BG_PANEL" }
+	".model-editor__content" {
+		width: "100%"
+		height: "100%"
+		alignItems: "stretch"
+	}
+	".model-editor__list" {
+		flex: 1
+		width: "100%"
+	}
+	".model-editor__form" {}
+	".model-editor__button-row" {
+		spacing: 8
+		paddingX: 12
+		paddingY: 8
+	}
+	".model-editor__section-title" { color: "$COLOR_TEXT_MUTED" }
+	".model-editor__empty" { color: "$COLOR_TEXT_MUTED" }
+	".model-editor__scroll-content" {
+		spacing: 8
+		alignItems: "stretch"
+	}
+	".model-editor__table" {
+		width: "100%"
+		height: 160
+	}
+
+	// Stats
+	".model-editor__stats .table__row" { height: 24 }
+	".model-editor__stat-label" { color: "$COLOR_TEXT_MUTED" }
+
+	// Display
+	".model-editor__form--toggles .input-field" { height: 24 }
+	".model-editor__form--toggles .input-field__label-container" {
+		flex: 1
+		justifyContent: "start"
+	}
+	".model-editor__form--toggles .input-field__control-container" {
+		flex: 0.25
+		justifyContent: "end"
+	}
+
+	// Playback bar
+	".model-editor__playback" {
+		backgroundColor: "$COLOR_BG_PANEL"
+		paddingY: 4
+	}
+	".model-editor__playback::divider" {
+		type: "WIRect"
+		alignX: "stretch"
+		alignY: "top"
+		height: 1
+		color: "$COLOR_BORDER_SUBTLE"
+	}
 
 	// Misc
 	".modal-overlay" {
