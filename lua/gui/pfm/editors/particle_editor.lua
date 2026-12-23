@@ -10,24 +10,136 @@ locale.load("pfm_particle_editor.txt")
 locale.load("pfm_particle_operators.txt")
 locale.load("pfm_particle_operators_source.txt")
 
-util.register_class("gui.PFMParticleEditor", gui.Base)
-function gui.PFMParticleEditor:__init()
-	gui.Base.__init(self)
+local function create_scroll_content(parent)
+	local scroll = gui.create("WIScrollContainer", parent)
+	local content = gui.create_vbox(scroll)
+	local function syncWidth()
+		if util.is_valid(scroll) and util.is_valid(content) then
+			content:SetWidth(scroll:GetWidth())
+		end
+	end
+	scroll:AddCallback("OnSizeChanged", syncWidth)
+	syncWidth()
+	return scroll, content
 end
+
+local function find_property(ptC, propertyType, name)
+	if propertyType == "initializer" then
+		return ptC:FindInitializerByType(name)
+	elseif propertyType == "operator" then
+		return ptC:FindOperatorByType(name)
+	elseif propertyType == "renderer" then
+		return ptC:FindRendererByType(name)
+	end
+end
+
+local function add_keyvalue_control(controls, name, kvData, label, initial, onChange)
+	local type = kvData:GetValue("type", udm.TYPE_STRING)
+	local info = {}
+	local udmType
+	if type == "float" or type == "int32" then
+		udmType = (type == "float") and udm.TYPE_FLOAT or udm.TYPE_INT32
+		info.minValue = kvData:GetValue("min", udm.TYPE_FLOAT) or 0.0
+		info.maxValue = kvData:GetValue("max", udm.TYPE_FLOAT) or 0.0
+		info.defaultValue = kvData:GetValue("default", udm.TYPE_FLOAT) or 0.0
+		initial = tonumber(initial)
+	elseif type == "bool" then
+		udmType = udm.TYPE_BOOLEAN
+		info.defaultValue = kvData:GetValue("default", udm.TYPE_BOOLEAN) or false
+		initial = (initial ~= nil) and toboolean(initial) or nil
+	elseif type == "string" or type == "vec3" or type == "vec4" then
+		udmType = udm.TYPE_STRING
+		info.defaultValue = kvData:GetValue("default", udm.TYPE_STRING) or ""
+	elseif type == "enum" then
+		udmType = udm.TYPE_INT32
+		info.defaultValue = kvData:GetValue("default", udm.TYPE_INT32) or 0
+		info.enumValues = {}
+		local udmValues = kvData:Get("values")
+		for i = 0, udmValues:GetSize() - 1 do
+			table.insert(info.enumValues, { tostring(i), udmValues:GetArrayValue(i, udm.TYPE_STRING) })
+		end
+		initial = tonumber(initial)
+	elseif type == "srgba" then
+		udmType = udm.TYPE_VECTOR4
+		info.specializationType = "color"
+		info.defaultValue = kvData:GetValue("default", udm.TYPE_VECTOR4) or Vector4(1, 1, 1, 1)
+		initial = (initial ~= nil) and Color(initial):ToVector4() or nil
+	else
+		return
+	end
+
+	local wrapper = controls:AddPropertyControl(udmType, name, label, info)
+	if initial ~= nil then
+		wrapper:SetValue(initial)
+	end
+	wrapper:SetOnChangeValueHandler(function(val, isFinal)
+		if isFinal == false then
+			return
+		end
+		local str
+		if type == "bool" then
+			str = val and "1" or "0"
+		elseif type == "srgba" then
+			str = tostring(Color(val.x * 255, val.y * 255, val.z * 255, val.w * 255))
+		else
+			str = tostring(val)
+		end
+		onChange(str)
+	end)
+	return wrapper
+end
+
+util.register_class("gui.PFMParticleEditor", gui.Base)
 function gui.PFMParticleEditor:OnInitialize()
 	gui.Base.OnInitialize(self)
+	self:AddStyleClass("particle-editor")
 
-	self:ApplySize(64, 128)
+	self.m_operatorData = {}
+	self.m_propertyItems = {}
+	self.m_parentSystems = {}
 
-	self.m_contents = gui.create_hbox(self)
-		:SetSize(self:GetWidth(), self:GetHeight() - 64)
-		:SetAnchor(0, 0, 1, 1)
-	-- self.m_contents:SetAutoFillContents(true)
+	local content = gui.create_vbox(self):AddStyleClass("particle-editor__content-area")
 
-	self.m_controlsContents = gui.create_hbox(self.m_contents)
-	-- self.m_controlsContents:SetAutoFillContents(true)
+	-- Toolbar
+	local toolbar = gui.create_hbox(content):AddStyleClass("particle-editor__toolbar")
+	local btSave = gui.create("pfm_button", toolbar)
+	btSave:SetText(locale.get_text("save"))
+	btSave:AddCallback("OnPressed", function()
+		self:Save()
+	end)
+	self.m_btSave = btSave
 
-	self.m_tree = gui.create("pfm_tree_view", self.m_controlsContents)
+	local btOpen = gui.create("pfm_button", toolbar)
+	btOpen:SetText(locale.get_text("pfm_open_in_explorer"))
+	btOpen:AddCallback("OnPressed", function()
+		local filePath = self:GetFullFileName()
+		if filePath ~= nil then
+			util.open_path_in_explorer(file.get_file_path(filePath), file.get_file_name(filePath))
+		end
+	end)
+	self.m_btOpen = btOpen
+
+	self.m_status = gui.create("WIText", toolbar):AddStyleClass("particle-editor__status")
+
+	local colorCtrl = gui.create("pfm_color_entry", toolbar):AddStyleClass("particle-editor__bg-color")
+	colorCtrl:SetTooltip(locale.get_text("background_color"))
+	colorCtrl:GetColorProperty():AddCallback(function(oldCol, newCol)
+		if util.is_valid(self.m_viewport) then
+			self.m_viewport:SetClearColor(newCol)
+		end
+	end)
+	colorCtrl:SetColor(Color.Black)
+
+	local body = gui.create_vbox(content):AddStyleClass("particle-editor__body")
+	local vpContainer = gui.create("aspect_ratio", body):AddStyleClass("particle-editor__viewport")
+	-- vpContainer:SetAspectRatio(1.0)
+	self:InitializeViewport(vpContainer)
+	gui.create("resizer", body):SetFraction(0.45)
+
+	local panes = gui.create_hbox(body):AddStyleClass("particle-editor__panes")
+
+	local treeScroll = gui.create("WIScrollContainer", panes)
+	self.m_tree = gui.create("pfm_tree_view", treeScroll)
 	self.m_tree:AddCallback("OnItemSelectChanged", function(tree, el, selected)
 		self:ClearAttributes()
 		if selected == false then
@@ -46,35 +158,11 @@ function gui.PFMParticleEditor:OnInitialize()
 	self.m_tree:SetSelectable(gui.Table.SELECTABLE_MODE_SINGLE)
 	self.m_tree:SetAutoSelectChildren(true)
 
-	gui.create("resizer", self.m_controlsContents):SetFraction(0.5)
+	gui.create("resizer", panes):SetFraction(0.4)
 
-	self.m_propertiesBox = gui.create_vbox(self.m_controlsContents)
-	-- self.m_propertiesBox:SetAutoFillContentsToWidth(true)
-
-	gui.create("resizer", self.m_contents):SetFraction(0.66)
-
-	-- Viewport
-	local vpContents = gui.create("WIBase", self.m_contents, 0, 0, self:GetWidth(), self:GetHeight())
-
-	self.m_contents:Update()
-
-	self.m_vpBox = gui.create_vbox(vpContents)
-		:SetSize(vpContents:GetWidth(), vpContents:GetHeight())
-		:SetAnchor(0, 0, 1, 1)
-	-- self.m_vpBox:SetAutoFillContents(true)
-	self:InitializeViewport()
-
-	gui.create("resizer", self.m_vpBox):SetFraction(0.75)
-
-	self.m_renderControlsWrapper = gui.create("WIBase", self.m_vpBox, 0, 0, 100, 100)
-	self.m_renderControlsVbox = gui.create_vbox(self.m_renderControlsWrapper)
-		:SetSize(self.m_renderControlsWrapper:GetWidth(), self.m_renderControlsWrapper:GetHeight())
-		:SetAnchor(0, 0, 1, 1)
-	-- self.m_renderControlsVbox:SetAutoFillContents(true)
-	self:InitializeViewportControls()
-
-	self.m_properties = {}
-	self.m_operatorData = {}
+	local propScroll, propContent = create_scroll_content(panes)
+	propContent:AddStyleClass("particle-editor__attributes")
+	self.m_propertiesBox = propContent
 
 	self.m_particleSystemDesc = udm.create("PPSD")
 	local tFiles, _ = file.find("scripts/particle_system_desc/*.udm")
@@ -88,37 +176,8 @@ function gui.PFMParticleEditor:OnInitialize()
 		end
 	end
 
-	-- Save
-	local btSave = gui.create("pfm_button", self)
-	local pBg = gui.create("WIRect", btSave, 0, 0, btSave:GetWidth(), btSave:GetHeight(), 0, 0, 1, 1)
-	pBg:SetVisible(false)
-	self.m_saveBg = pBg
-	btSave:SetText(locale.get_text("save"))
-	btSave:SetHeight(32)
-	btSave:AddCallback("OnPressed", function(btRaytracying)
-		self:Save()
-	end)
-	btSave:SetWidth(self:GetWidth())
-	btSave:SetY(self:GetBottom() - btSave:GetHeight() - 32)
-	btSave:SetAnchor(0, 1, 1, 1)
-	self.m_btSave = btSave
-
-	local btOpenInExplorer = gui.create("pfm_button", self)
-	btOpenInExplorer:SetText(locale.get_text("pfm_open_in_explorer"))
-	btOpenInExplorer:SetHeight(32)
-	btOpenInExplorer:AddCallback("OnPressed", function(btRaytracying)
-		local filePath = self:GetFullFileName()
-		if filePath == nil then
-			return
-		end
-		util.open_path_in_explorer(file.get_file_path(filePath), file.get_file_name(filePath))
-	end)
-	btOpenInExplorer:SetWidth(self:GetWidth())
-	btOpenInExplorer:SetY(self:GetBottom() - btOpenInExplorer:GetHeight())
-	btOpenInExplorer:SetAnchor(0, 1, 1, 1)
-
-	self.m_propertyItems = {}
-	self.m_parentSystems = {}
+	self:UpdateSaveButton(true)
+	self.m_btOpen:SetEnabled(false)
 end
 function gui.PFMParticleEditor:PopulatePropertyTree()
 	local parentItem = self.m_tree
@@ -161,21 +220,21 @@ function gui.PFMParticleEditor:PopulatePropertyTree()
 			if propertyType == "initializer" then
 				local initializers = get_sorted_list(ents.ParticleSystemComponent.get_registered_initializers())
 				for _, initializer in ipairs(initializers) do
-					if ptC:FindInitializerByType(initializer) == nil then
+					if find_property(ptC, "initializer", initializer) == nil then
 						table.insert(propertyList, initializer)
 					end
 				end
 			elseif propertyType == "operator" then
 				local operators = get_sorted_list(ents.ParticleSystemComponent.get_registered_operators())
 				for _, op in ipairs(operators) do
-					if ptC:FindOperatorByType(op) == nil then
+					if find_property(ptC, "operator", op) == nil then
 						table.insert(propertyList, op)
 					end
 				end
 			elseif propertyType == "renderer" then
 				local renderers = get_sorted_list(ents.ParticleSystemComponent.get_registered_renderers())
 				for _, renderer in ipairs(renderers) do
-					if ptC:FindRendererByType(renderer) == nil then
+					if find_property(ptC, "renderer", renderer) == nil then
 						table.insert(propertyList, renderer)
 					end
 				end
@@ -285,11 +344,19 @@ function gui.PFMParticleEditor:GetFullFileName()
 	return asset.get_asset_root_directory(asset.TYPE_PARTICLE_SYSTEM) .. "/" .. filePath
 end
 function gui.PFMParticleEditor:UpdateSaveButton(saved)
-	self.m_saveBg:SetVisible(true)
-	if saved then
-		self.m_saveBg:SetColor(Color(20, 100, 20))
-	else
-		self.m_saveBg:SetColor(Color(100, 20, 20))
+	self.m_saved = saved
+	if util.is_valid(self.m_btSave) then
+		self.m_btSave:SetEnabled(not saved)
+	end
+	local st = self.m_status
+	if util.is_valid(st) then
+		st:SetText(locale.get_text(saved and "pfm_pted_saved" or "pfm_pted_unsaved"))
+		if saved then
+			st:RemoveStyleClass("particle-editor__status--unsaved")
+		else
+			st:AddStyleClass("particle-editor__status--unsaved")
+		end
+		st:RefreshSkin()
 	end
 end
 function gui.PFMParticleEditor:Save()
@@ -351,16 +418,18 @@ function gui.PFMParticleEditor:ReloadParticleProperties()
 
 	self:PopulatePropertyTree()
 
-	local udmData, err =
-		udm.load(asset.get_asset_root_directory(asset.TYPE_PARTICLE_SYSTEM) .. "/" .. self.m_particleFileName)
-	if udmData == false then
-		return
+	if self.m_udmData == nil or self.m_loadedFile ~= self.m_particleFileName then
+		local udmData, err =
+			udm.load(asset.get_asset_root_directory(asset.TYPE_PARTICLE_SYSTEM) .. "/" .. self.m_particleFileName)
+		if udmData == false then
+			return
+		end
+		local assetData = udmData:GetAssetData():GetData()
+		self.m_udmData = assetData:ClaimOwnership()
+		self.m_loadedFile = self.m_particleFileName
 	end
-	local assetData = udmData:GetAssetData():GetData()
-	local ptDefs = assetData:Get("particleSystemDefinitions")
-	self.m_propertyItems["initializer"]:Clear()
+	local ptDefs = self.m_udmData:Get("particleSystemDefinitions")
 	self.m_operatorData = {}
-	self.m_udmData = assetData:ClaimOwnership()
 	self.m_ptName = self.m_particleName
 	local child = ptDefs:Get(self.m_ptName)
 	if child:IsValid() == false then
@@ -407,23 +476,17 @@ function gui.PFMParticleEditor:ReloadParticleProperties()
 	end
 end
 function gui.PFMParticleEditor:GetParentParticleSystem()
-	local ptC = self.m_particleSystem
-	if util.is_valid(ptC) == false then
-		return
-	end
-	ptC = ptC:GetComponent(ents.COMPONENT_PARTICLE_SYSTEM)
+	local ptC = util.is_valid(self.m_particleSystem) and self.m_particleSystem:GetComponent(ents.COMPONENT_PARTICLE_SYSTEM) or nil
 	if ptC == nil then
 		return
 	end
-	local parent = ptC:GetParent()
+	local root = ptC
+	local parent = root:GetParent()
 	while parent ~= nil do
-		local pparent = parent:GetParent()
-		if pparent ~= nil then
-			parent = pparent
-		end
+		root = parent
+		parent = root:GetParent()
 	end
-	parent = parent or ptC
-	return parent
+	return root
 end
 function gui.PFMParticleEditor:FindChildParticleSystem(name, ptC)
 	if ptC == nil then
@@ -449,12 +512,12 @@ function gui.PFMParticleEditor:FindChildParticleSystem(name, ptC)
 	end
 end
 function gui.PFMParticleEditor:InitializeViewportControls()
-	local colorCtrl = gui.create("pfm_color_entry", self.m_renderControlsVbox)
+	--[[local colorCtrl = gui.create("pfm_color_entry", self.m_renderControlsVbox)
 	colorCtrl:GetColorProperty():AddCallback(function(oldCol, newCol)
 		self.m_viewport:SetClearColor(newCol)
 	end)
 	colorCtrl:SetColor(Color.Black)
-	colorCtrl:Wrap("editable_entry"):SetText(locale.get_text("background_color"))
+	colorCtrl:Wrap("editable_entry"):SetText(locale.get_text("background_color"))]]
 
 	--[[local btSwitchViewport = gui.create("pfm_button",self.m_renderControlsVbox)
 	btSwitchViewport:SetText(locale.get_text("pfm_pted_switch_to_raytracing_viewport"))
@@ -485,20 +548,18 @@ function gui.PFMParticleEditor:SwitchToRealtimeViewport()
 	self.m_rtViewport:SetVisible(false)
 	self.m_btSwitchViewport:SetText(locale.get_text("pfm_pted_switch_to_raytracing_viewport"))
 end
-function gui.PFMParticleEditor:InitializeViewport()
-	local width = 1024
-	local height = 1024
-	local vpContainer = gui.create("WIRect", self.m_vpBox, 0, 0, width, height)
-	vpContainer:SetColor(Color.Black) -- Background has to be black, in case transparent pixels are being rendered
-	self.m_viewport =
-		gui.create("model_view", vpContainer, 0, 0, vpContainer:GetWidth(), vpContainer:GetHeight(), 0, 0, 1, 1)
-	self.m_viewport:SetClearColor(Color.Black) --Color.Clear)
-	self.m_viewport:InitializeViewport(width, height)
-	self.m_viewport:SetFov(math.horizontal_fov_to_vertical_fov(45.0, width, height))
-	self.m_viewport:SetModel("error")
-	self.m_viewport:SetAlwaysRender(true)
+function gui.PFMParticleEditor:InitializeViewport(container)
+	local width, height = 1024, 1024
+	local vp = gui.create("model_view", container)
+	vp:SetAlignment(gui.ALIGNMENT_FILL)
+	vp:SetClearColor(Color.Black)
+	vp:InitializeViewport(width, height)
+	vp:SetFov(math.horizontal_fov_to_vertical_fov(45.0, width, height))
+	vp:SetModel("error")
+	vp:SetAlwaysRender(true)
+	self.m_viewport = vp
 
-	self.m_rtViewport = gui.create(
+	--[[self.m_rtViewport = gui.create(
 		"raytraced_viewport",
 		vpContainer,
 		0,
@@ -522,7 +583,7 @@ function gui.PFMParticleEditor:InitializeViewport()
 	settings:SetSky("skies/dusk379.hdr")
 	settings:SetWidth(width)
 	settings:SetHeight(height)
-	settings:SetSamples(40)
+	settings:SetSamples(40)]]
 end
 function gui.PFMParticleEditor:PopulateAttributes(propertyType, opType, udmOperator)
 	local data = self.m_particleSystemDesc
@@ -543,11 +604,11 @@ function gui.PFMParticleEditor:PopulateAttributes(propertyType, opType, udmOpera
 		local property
 		if ptC ~= nil and propertyType ~= "base" then
 			if propertyType == "initializer" then
-				property = ptC:FindInitializerByType(opType)
+				property = find_property(ptC, "initializer", opType)
 			elseif propertyType == "operator" then
-				property = ptC:FindOperatorByType(opType)
+				property = find_property(ptC, "operator", opType)
 			elseif propertyType == "renderer" then
-				property = ptC:FindRendererByType(opType)
+				property = find_property(ptC, "renderer", opType)
 			end
 		end
 		local keyValues = (property ~= nil) and property:GetKeyValues() or {}
@@ -635,10 +696,10 @@ function gui.PFMParticleEditor:PopulateAttributes(propertyType, opType, udmOpera
 				return is_flag_set(ents.ParticleSystemComponent.FLAG_BIT_CAST_SHADOWS) and "1" or "0"
 			end
 			if key == "loop" then
-				return bit.band(
+				return (bit.band(
 					ptC:GetEntity():GetSpawnFlags(),
 					ents.ParticleSystemComponent.SF_PARTICLE_SYSTEM_CONTINUOUS
-				) ~= 0
+				) ~= 0) and "1" or "0"
 			end
 			if key == "max_node_count" then
 				return tostring(ptC:GetMaxNodes())
@@ -775,127 +836,28 @@ function gui.PFMParticleEditor:PopulateAttributes(propertyType, opType, udmOpera
 			self:ReloadParticleSystem(self.m_ptName)
 			self:UpdateSaveButton(false)
 		end
-		for name, kvData in pairs(keyValueBlock:GetChildren()) do
-			local locName = locale.get_text("pts_" .. opType .. "_" .. name)
-			local type = kvData:GetValue("type", udm.TYPE_STRING)
-			local ctrl
-			if type == "float" or type == "int32" then -- or type == "bool") then
-				local min = kvData:GetValue("min", udm.TYPE_FLOAT) or 0.0
-				local max = kvData:GetValue("max", udm.TYPE_FLOAT) or 0.0
-				local default = kvData:GetValue("default", udm.TYPE_FLOAT) or 0.0
-				local stepSize = kvData:GetValue("step_size", udm.TYPE_FLOAT) or 1 --0.01)
-				local sliderCtrl = gui.create("pfm_slider", self.m_propertiesBox)
-				sliderCtrl:SetText(locName)
-				sliderCtrl:SetRange(min, max)
-				sliderCtrl:SetDefault(default)
-				-- sliderCtrl:SetTooltip(gui.Loc("pfm_metalness_desc"))
-				sliderCtrl:SetStepSize(stepSize)
 
-				local val = get_key_value(name)
-				if val ~= nil then
-					sliderCtrl:SetValue(tonumber(val))
-				end
+		local controls = gui.create("pfm_controls_menu", self.m_propertiesBox)
+		self.m_propertyControls = controls
 
-				if type == "int" or type == "bool" then
-					sliderCtrl:SetInteger()
-				end
-				sliderCtrl:AddCallback("OnLeftValueChanged", function(el, value)
-					set_key_value(name, tostring(value))
-					self:ReloadParticle()
-				end)
-				ctrl = sliderCtrl
-			elseif type == "bool" then
-				local default = kvData:GetValue("default", udm.TYPE_BOOLEAN) or false
-				local checkbox = gui.create("toggle_option", self.m_propertiesBox)
-				checkbox:SetChecked(default)
-
-				local val = get_key_value(name)
-				if val ~= nil then
-					checkbox:SetChecked(toboolean(val))
-				end
-
-				checkbox:AddCallback("OnChange", function(el, value)
-					set_key_value(name, value and "1" or "0")
-					self:ReloadParticle()
-				end)
-				local wrapper = checkbox:Wrap("editable_entry")
-				checkbox:SetText(locName)
-				ctrl = wrapper
-			elseif type == "string" or type == "vec3" or type == "vec4" then
-				local default = kvData:GetValue("default", udm.TYPE_STRING) or ""
-				local teCtrl = gui.create("WITextEntry", self.m_propertiesBox)
-				local wrapper = teCtrl:Wrap("editable_entry")
-				wrapper:SetText(locName)
-				teCtrl:SetText(default)
-
-				local val = get_key_value(name)
-				if val ~= nil then
-					teCtrl:SetText(tostring(val))
-				end
-
-				teCtrl:AddCallback("OnTextEntered", function(pEntry)
-					set_key_value(name, pEntry:GetText())
-					self:ReloadParticle()
-				end)
-
-				ctrl = wrapper
-			elseif type == "enum" then
-				local default = kvData:GetValue("default", udm.TYPE_INT32) or 0
-				local menu = gui.create("WIDropDownMenu", self.m_propertiesBox)
-				local udmValues = kvData:Get("values")
-				local n = udmValues:GetSize()
-				for i = 0, n - 1 do
-					local val = udmValues:GetArrayValue(i, udm.TYPE_STRING)
-					menu:AddOption(val, tostring(i))
-				end
-				local wrapper = menu:Wrap("editable_entry")
-				wrapper:SetText(locName)
-
-				local val = get_key_value(name)
-				if val ~= nil then
-					local idx = alpha_mode_to_enum(val)
-					if idx ~= nil then
-						menu:SelectOption(idx)
-					end
-				end
-				menu:AddCallback("OnOptionSelected", function(el, option)
-					local val = menu:GetOptionValue(menu:GetSelectedOption())
-					set_key_value(name, val)
-					self:ReloadParticle()
-				end)
-
-				ctrl = wrapper
-			elseif type == "srgba" then
-				local default = kvData:GetValue("default", udm.TYPE_VECTOR4) or Vector4(1, 1, 1, 1)
-				default = Color(default)
-				local colorCtrl = gui.create("pfm_color_entry", self.m_propertiesBox)
-				local wrapper = colorCtrl:Wrap("editable_entry")
-				wrapper:SetText(locName)
-
-				local val = get_key_value(name)
-				if val ~= nil then
-					colorCtrl:SetColor(Color(val))
-				end
-
-				colorCtrl:GetColorProperty():AddCallback(function(oldCol, newCol)
-					set_key_value(name, tostring(newCol))
-					self:ReloadParticle()
-				end)
-
-				ctrl = wrapper
-			else
-				console.print_warning(
-					"Unsupported particle field type '"
-						.. type
-						.. "' for key '"
-						.. name
-						.. "' of operator '"
-						.. opType
-						.. "'! Ignoring..."
-				)
+		local children = keyValueBlock:GetChildren()
+		local names = {}
+		for name in pairs(children) do
+			table.insert(names, name)
+		end
+		table.sort(names)
+		for _, name in ipairs(names) do
+			local initial = get_key_value(name)
+			if name == "alpha_mode" and propertyType == "base" and initial ~= nil then
+				initial = alpha_mode_to_enum(initial)
 			end
-			if util.is_valid(ctrl) then
-				table.insert(self.m_properties, ctrl)
+			local label = locale.get_text("pts_" .. opType .. "_" .. name)
+			local wrapper = add_keyvalue_control(controls, name, children[name], label, initial, function(strVal)
+				set_key_value(name, strVal)
+				self:ReloadParticle()
+			end)
+			if wrapper == nil then
+				console.print_warning("Unsupported particle field type for key '" .. name .. "' of operator '" .. opType .. "'! Ignoring...")
 			end
 		end
 	end
@@ -936,6 +898,10 @@ function gui.PFMParticleEditor:LoadParticleSystem(fileName, ptName, updateViewpo
 	self.m_particleName = ptName
 
 	self:ReloadParticleProperties()
+	self:UpdateSaveButton(true)
+	if util.is_valid(self.m_btOpen) then
+		self.m_btOpen:SetEnabled(self:GetFullFileName() ~= nil)
+	end
 end
 function gui.PFMParticleEditor:SaveParticleSystem()
 	local particleSystems = {}
@@ -1026,7 +992,7 @@ function gui.PFMParticleEditor:AddEmitter(emitter)
 end
 function gui.PFMParticleEditor:AddProperty(propertyType, property)
 	local ptC = self:GetTargetParticleSystem()
-	if ptC == nil or ptC:FindInitializerByType(property) then
+	if ptC == nil or find_property(ptC, propertyType, property) then
 		return
 	end
 	local propName = property
@@ -1106,7 +1072,7 @@ function gui.PFMParticleEditor:PopulateProperty(ptC, propertyType, property)
 	end)
 	return el
 end
-function gui.PFMParticleEditor:PopulateParticleProperties()
+--[[function gui.PFMParticleEditor:PopulateParticleProperties()
 	local pt = self:GetTargetParticleSystem()
 	local ptC = util.is_valid(ent) and ent:GetComponent(ents.COMPONENT_PARTICLE_SYSTEM) or nil
 	if ptC == nil then
@@ -1121,13 +1087,13 @@ function gui.PFMParticleEditor:PopulateParticleProperties()
 	for _, renderer in ipairs(ptC:GetRenderers()) do
 		self:PopulateProperty(ptC, "renderer", renderer)
 	end
-end
+end]]
 function gui.PFMParticleEditor:ReloadParticle()
-	local pt = self:GetTargetParticleSystem()
-	if util.is_valid(ent) == false then
+	local ptC = self:GetTargetParticleSystem()
+	if util.is_valid(ptC) == false then
 		return
 	end
-	local toggleC = ent:GetComponent(ents.COMPONENT_TOGGLE)
+	local toggleC = ptC:GetEntity():GetComponent(ents.COMPONENT_TOGGLE)
 	if toggleC ~= nil then
 		toggleC:TurnOff()
 		toggleC:TurnOn()
@@ -1135,12 +1101,8 @@ function gui.PFMParticleEditor:ReloadParticle()
 	self.m_viewport:Render()
 end
 function gui.PFMParticleEditor:ClearAttributes()
-	for _, el in ipairs(self.m_properties) do
-		if el:IsValid() then
-			el:Remove()
-		end
-	end
-	self.m_properties = {}
+	util.remove(self.m_propertyControls)
+	self.m_propertyControls = nil
 end
 function gui.PFMParticleEditor:SetKeyValue(key, val)
 

@@ -85,6 +85,8 @@
 			COLOR_SELECTION: "#d6e6fa"
 			COLOR_SELECTION_HOVER: "#c5dbf6"
 			COLOR_FOLDER: "#d4a017"
+
+			COLOR_VIEWPORT_BG: "#000000"
 		}
 		materials: {
 			"BUTTON" {
@@ -1667,6 +1669,44 @@
 	".tabbed-panel__tab-bar .scrollbar--horizontal" { height: 5 }
 	".tabbed-panel__tab-bar .scrollbar__slider-bar--horizontal .scrollbar__thumb" { height: 3 }
 	".tabbed-panel__tab-bar .scrollbar__slider-bar--horizontal:hover .scrollbar__thumb" { height: 5 }
+
+	// Particle editor
+	".particle-editor" { backgroundColor: "$COLOR_BG_PANEL" }
+	".particle-editor__content-area" {
+		width: "100%"
+		height: "100%"
+		alignItems: "stretch"
+	}
+	".particle-editor__toolbar" {
+		width: "100%"
+		spacing: 8
+		paddingX: 8
+		paddingY: 6
+		alignItems: "center"
+	}
+	".particle-editor__status" {
+		flex: 1
+		color: "$COLOR_TEXT_MUTED"
+	}
+	".particle-editor__status--unsaved" { color: "$COLOR_WARNING" }
+	".particle-editor__bg-color" { width: 80 }
+	".particle-editor__body" {
+		flex: 1
+		width: "100%"
+		alignItems: "stretch"
+	}
+	".particle-editor__viewport" {
+		width: "100%"
+		backgroundColor: "$COLOR_VIEWPORT_BG"
+	}
+	".particle-editor__panes" {
+		width: "100%"
+		alignItems: "stretch"
+	}
+	".particle-editor__attributes" {
+		spacing: 8
+		alignItems: "stretch"
+	}
 
 	// Shared dialog parts
 	".dialog__title-bar" {
