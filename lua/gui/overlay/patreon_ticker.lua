@@ -3,8 +3,6 @@
 
 include("/modules/json.lua")
 
-locale.load("pfm_misc.txt")
-
 console.register_variable(
 	"pfm_supporter_ticker_show_all",
 	udm.TYPE_BOOLEAN,

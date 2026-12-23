@@ -4,8 +4,6 @@
 include("/util/log.lua")
 include("commands.lua")
 
-locale.load("pfm_undoredo.txt")
-
 pfm.register_log_category("pfm_undoredo")
 
 pfm = pfm or {}

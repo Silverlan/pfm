@@ -6,10 +6,6 @@ include("/gui/pfm/controls/slider.lua")
 include("/gui/controls/editable_entry.lua")
 include("/gui/pfm/containers/tree_view.lua")
 
-locale.load("pfm_particle_editor.txt")
-locale.load("pfm_particle_operators.txt")
-locale.load("pfm_particle_operators_source.txt")
-
 local function create_scroll_content(parent)
 	local scroll = gui.create("WIScrollContainer", parent)
 	local content = gui.create_vbox(scroll)

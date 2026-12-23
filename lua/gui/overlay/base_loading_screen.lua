@@ -1,8 +1,6 @@
 -- SPDX-FileCopyrightText: (c) 2022 Silverlan <opensource@pragma-engine.com>
 -- SPDX-License-Identifier: MIT
 
-locale.load("pfm_loading.txt")
-
 pfm = pfm or {}
 
 pfm.show_base_loading_screen = function(enabled, title, logo, loadingText)

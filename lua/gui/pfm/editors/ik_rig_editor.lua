@@ -3,8 +3,6 @@
 
 include("/gui/pfm/controls_menu/controls_menu.lua")
 
-locale.load("pfm_ik_rig_editor.txt")
-
 include_component("pfm_fbik")
 
 local Element = util.register_class("gui.IkRigEditor", gui.Base)

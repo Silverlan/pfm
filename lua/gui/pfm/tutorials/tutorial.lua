@@ -3,7 +3,7 @@
 
 include("tutorial_slide.lua")
 
-locale.load("pfm_tutorials.txt")
+locale.load("pfm_tutorials")
 
 local Element = util.register_class("gui.Tutorial", gui.Base)
 function Element:OnInitialize()
@@ -166,8 +166,6 @@ gui.register("tutorial", Element)
 
 Element.registered_tutorials = Element.registered_tutorials or {}
 Element.register_tutorial = function(identifier, infoFileLocation, fc)
-	locale.load("pfm_tut_" .. identifier .. ".txt")
-
 	Element.registered_tutorials[identifier] = Element.registered_tutorials[identifier] or {}
 	local tutorial = Element.registered_tutorials[identifier]
 	tutorial.start = fc

@@ -5,8 +5,6 @@ include("/gui/pfm/controls_menu/controls_menu.lua")
 include("/util/util_rig_helper.lua")
 include_component("retarget_rig")
 
-locale.load("pfm_retarget.txt")
-
 local function get_bones_in_hierarchical_order(mdl)
 	local bones = {}
 	local function add_bones(bone, depth)

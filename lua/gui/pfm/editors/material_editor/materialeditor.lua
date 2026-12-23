@@ -8,8 +8,6 @@ include("/gui/pfm/controls/color_slider.lua")
 include("rmacomposerdialog.lua")
 include("/gui/pfm/controls_menu/controls_menu.lua")
 
-locale.load("pfm_editors.txt")
-
 util.register_class("gui.PFMMaterialEditor", gui.Base)
 
 include("unirender.lua")

@@ -8,8 +8,6 @@ include("/gui/controls/editable_entry.lua")
 
 util.register_class("gui.PFMColorSelector", gui.Base)
 
-locale.load("colors.txt")
-
 gui.PFMColorSelector.COLOR_MODE_RGB = 0
 gui.PFMColorSelector.COLOR_MODE_HSV = 1
 gui.PFMColorSelector.COLOR_MODE_HEX = 2
