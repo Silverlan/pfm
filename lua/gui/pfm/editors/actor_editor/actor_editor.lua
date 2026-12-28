@@ -53,7 +53,6 @@ function gui.PFMActorEditor:OnInitialize()
 		print("TODO")
 	end)
 	self.m_btTools:SetName("new_actor_button")
-	self.m_btTools:SetX(self:GetWidth() - self.m_btTools:GetWidth())
 	local function addPresetActorOption(id, subMenu, type, locId, callback)
 		local subItem = subMenu:AddItem(gui.Loc(locId), function()
 			local actor = self:CreatePresetActor(type)
@@ -627,6 +626,7 @@ function gui.PFMActorEditor:OnThink()
 		self:UpdateSelectedEntities()
 	end
 	if self.m_clearEmptyComponentPropertyGroups then
+		self.m_clearEmptyComponentPropertyGroups = nil
 		self:ClearEmptyComponentPropertyGroups()
 	end
 	if self.m_dirtyActorComponents ~= nil then
@@ -761,7 +761,7 @@ function gui.PFMActorEditor:OnEditorChannelKeyframeAdded(actor, targetPath, valu
 
 	self:UpdateActorProperty(actor, targetPath)
 end
-function gui.PFMActorEditor:OnAnimationChannelMathExpressionChanged(channel, track, animationClip, self, oldExpr, expr)
+function gui.PFMActorEditor:OnAnimationChannelMathExpressionChanged(channel, track, animationClip, oldExpr, expr)
 	local actor = animationClip:GetActor()
 	local targetPath = channel:GetTargetPath()
 	local componentName, pathName = ents.PanimaComponent.parse_component_channel_path(panima.Channel.Path(targetPath))
@@ -781,44 +781,6 @@ function gui.PFMActorEditor:OnGraphCurveAnimationDataChanged(filmClip, graphCurv
 	pfm.tag_render_scene_as_dirty()
 
 	self:UpdateActorProperty(actor, targetPath)
-end
-function gui.PFMActorEditor:UpdateChannelValue(data, editorChannel)
-	-- TODO: Mark as dirty, then update lazily?
-	--[[local udmChannel = data.udmChannel
-	local rebuildGraphCurves = false
-	local curve = editorChannel:GetGraphCurve()
-	local editorKeys = curve:GetEditorKeys()
-	if editorKeys == nil or graphData.numValues ~= editorKeys:GetTimeCount() then
-		-- Number of keyframe keys has changed, we'll have to rebuild the entire curve
-		self:RebuildGraphCurve(graphIdx, graphData)
-	elseif data.fullUpdateRequired then
-		rebuildGraphCurves = true
-	elseif data.keyIndex ~= nil then
-		-- We only have to rebuild the two curve segments connected to the key
-		self:ReloadGraphCurveSegment(graphIdx, data.keyIndex)
-		rebuildGraphCurves = true
-
-		-- Also update key data point position
-		if data.oldKeyIndex ~= nil then
-			self:ReloadGraphCurveSegment(graphIdx, data.oldKeyIndex)
-			rebuildGraphCurves = true
-			graphData.curve:SwapDataPoints(data.oldKeyIndex, data.keyIndex)
-			graphData.curve:UpdateDataPoints()
-		else
-			graphData.curve:UpdateDataPoint(data.keyIndex + 1)
-		end
-	elseif data.oldKeyIndex ~= nil then
-		-- Key was deleted; Perform full update
-		-- TODO: If multiple keys are deleted at once, only do this once instead of for every single key
-		self:RebuildGraphCurve(graphIdx, graphData)
-	end
-
-	if rebuildGraphCurves then
-		local indices = self:FindGraphDataIndices(data.actor, udmChannel:GetTargetPath(), data.typeComponentIndex)
-		for _, graphIdx in ipairs(indices) do
-			self:RebuildGraphCurve(graphIdx, self.m_graphs[graphIdx], true)
-		end
-	end]]
 end
 function gui.PFMActorEditor:Setup(filmClip)
 	self:Clear()
@@ -863,7 +825,7 @@ function gui.PFMActorEditor:Setup(filmClip)
 	add_change_listener(
 		"OnAnimationChannelMathExpressionChanged",
 		function(filmClip, track, animationClip, channel, oldExpr, expr)
-			self:OnAnimationChannelMathExpressionChanged(channel, track, animationClip, self, oldExpr, expr)
+			self:OnAnimationChannelMathExpressionChanged(channel, track, animationClip, oldExpr, expr)
 		end
 	)
 	add_change_listener(
@@ -921,52 +883,6 @@ function gui.PFMActorEditor:Setup(filmClip)
 	end]]
 	asset.clear_unused()
 	debug.stop_profiling_task()
-end
-function gui.PFMActorEditor:AddProperty(name, child, fInitPropertyEl)
-	--[[local elLabelContainer
-	local elProperty
-	local elHeight = 24
-	child:AddCallback("OnSelected",function()
-		print("OnSelected")
-		elLabelContainer = gui.create("WIBase",self.m_propertiesLabelsVBox)
-		elLabelContainer:SetHeight(elHeight)
-
-		local elLabel = gui.create("WIText",elLabelContainer)
-		elLabel:SetText(name)
-		elLabel:SetColor(Color(200,200,200))
-		elLabel:CenterToParentY()
-		elLabel:SetX(5)
-
-		elProperty = fInitPropertyEl(self.m_propertiesElementsVBox)
-		if(util.is_valid(elProperty)) then
-			elProperty:SetHeight(elHeight)
-			elProperty:AddCallback("OnRemove",function() util.remove(elLabelContainer) end)
-		end
-	end)
-	local function cleanUp()
-		util.remove(elLabelContainer,true)
-		util.remove(elProperty,true)
-	end
-	child:AddCallback("OnDeselected",cleanUp)
-	child:AddCallback("OnRemove",cleanUp)]]
-
-	local elHeight = 24
-	local elLabelContainer = gui.create("WIBase", self.m_propertiesLabelsVBox)
-	elLabelContainer:SetHeight(elHeight)
-
-	local elLabel = gui.create("WIText", elLabelContainer)
-	elLabel:SetName(name)
-	elLabel:SetText(name)
-	elLabel:SetVerticalAlignment(gui.ALIGNMENT_CENTER)
-
-	local elProperty = fInitPropertyEl(self.m_propertiesElementsVBox)
-	if util.is_valid(elProperty) then
-		elProperty:SetHeight(elHeight)
-		elProperty:AddCallback("OnRemove", function()
-			util.remove(elLabelContainer)
-		end)
-	end
-	return elProperty
 end
 function gui.PFMActorEditor:GetActiveControls()
 	return self.m_activeControls
@@ -1377,29 +1293,28 @@ function gui.PFMActorEditor:ResolveConstraintItems()
 			if constraint ~= nil then
 				local drivenObject = constraint:GetMemberValue("drivenObject")
 				local ref = (drivenObject ~= nil) and ents.parse_uri(drivenObject) or nil
-				if ref == nil then
-					return {}
-				end
-				local uuid = tostring(ref:GetUuid())
-				local componentType = ref:GetComponentName()
-				local propName = ref:GetMemberName()
-				local drivenObjectActor = pfm.dereference(uuid)
-				if drivenObjectActor ~= nil then
-					local itemDriven = self:GetActorComponentItem(drivenObjectActor, componentType)
-					if util.is_valid(itemDriven) then
-						local drivenComponent = drivenObjectActor:FindComponent(componentType)
-						if drivenComponent ~= nil then
-							local identifierPropPath = get_constraint_interface_target_property_name(propName)
-							local identifier = "ec/" .. componentType .. "/" .. identifierPropPath
-							local itemTarget = itemDriven:FindItemByIdentifier(identifier, true)
-							if util.is_valid(itemTarget) then
-								-- We don't want the constraint to be automatically selected when the
-								-- property is selected
-								itemTarget:SetAutoSelectChildren(false)
+				if ref ~= nil then
+					local uuid = tostring(ref:GetUuid())
+					local componentType = ref:GetComponentName()
+					local propName = ref:GetMemberName()
+					local drivenObjectActor = pfm.dereference(uuid)
+					if drivenObjectActor ~= nil then
+						local itemDriven = self:GetActorComponentItem(drivenObjectActor, componentType)
+						if util.is_valid(itemDriven) then
+							local drivenComponent = drivenObjectActor:FindComponent(componentType)
+							if drivenComponent ~= nil then
+								local identifierPropPath = get_constraint_interface_target_property_name(propName)
+								local identifier = "ec/" .. componentType .. "/" .. identifierPropPath
+								local itemTarget = itemDriven:FindItemByIdentifier(identifier, true)
+								if util.is_valid(itemTarget) then
+									-- We don't want the constraint to be automatically selected when the
+									-- property is selected
+									itemTarget:SetAutoSelectChildren(false)
 
-								itemTarget:AttachItem(itemConstraint)
-								itemConstraint:ScheduleUpdate()
-								itemTarget:ScheduleUpdate()
+									itemTarget:AttachItem(itemConstraint)
+									itemConstraint:ScheduleUpdate()
+									itemTarget:ScheduleUpdate()
+								end
 							end
 						end
 					end
@@ -1949,6 +1864,31 @@ function gui.PFMActorEditor:AddControl(
 	local ctrl
 	local container
 	local selectedCount = 0
+	local uid = tostring(actor:GetUniqueId())
+	local function releaseControl()
+		if self:IsValid() == false then
+			return
+		end
+		if util.is_valid(ctrl) then
+			self:CallCallbacks("OnControlDeselected", udmComponent, controlData, ctrl)
+		end
+		self:UnregisterActiveControl(uid, controlData.path)
+		if util.is_valid(container) then
+			container:Remove()
+		end
+		ctrl = nil
+		container = nil
+		selectedCount = 0
+		self:SetComponentPropertyGroupsDirty()
+	end
+	local fOnDeselected = function()
+		self:CallCallbacks("OnPropertySelected", udmComponent, item, controlData.name, false)
+		selectedCount = selectedCount - 1
+		if selectedCount > 0 then
+			return
+		end
+		releaseControl()
+	end
 	local fOnSelected = function(item)
 		self:CallCallbacks("OnPropertySelected", udmComponent, item, controlData.name, true)
 		local itemParent = item:GetParentItem()
@@ -1970,36 +1910,13 @@ function gui.PFMActorEditor:AddControl(
 		end
 		ctrl, container = self:OnControlSelected(actor, actorData, udmComponent, controlData)
 		if ctrl ~= nil then
-			local uid = tostring(actor:GetUniqueId())
-			self.m_activeControls[uid] = self.m_activeControls[uid] or {}
-			self.m_activeControls[uid][controlData.path] = {
+			self:RegisterActiveControl(uid, controlData.path, {
 				actor = actor,
 				control = ctrl,
 				container = container,
 				controlData = controlData,
-			}
+			})
 		end
-	end
-	local fOnDeselected = function()
-		self:CallCallbacks("OnPropertySelected", udmComponent, item, controlData.name, false)
-		selectedCount = selectedCount - 1
-		if selectedCount > 0 then
-			return
-		end
-		self:CallCallbacks("OnControlDeselected", udmComponent, controlData, ctrl)
-		if actor:IsValid() then
-			local uid = tostring(actor:GetUniqueId())
-			if self.m_activeControls[uid] ~= nil then
-				self.m_activeControls[uid][controlData.path] = nil
-				if table.is_empty(self.m_activeControls[uid]) then
-					self.m_activeControls[uid] = nil
-				end
-			end
-		end
-		if util.is_valid(container) == false then
-			return
-		end
-		container:Remove()
 	end
 	if controlData.type == "bone" then
 		local function add_item(parent, name)
@@ -2022,7 +1939,31 @@ function gui.PFMActorEditor:AddControl(
 		child:AddCallback("OnSelected", fOnSelected)
 		child:AddCallback("OnDeselected", fOnDeselected)
 	end
+	child:AddCallback("OnRemove", releaseControl)
 	return ctrl, child
+end
+function gui.PFMActorEditor:RemoveActorPropertyGroups(uuid)
+	uuid = tostring(uuid)
+	local data = self.m_componentPropertyGroups[uuid]
+	if data ~= nil then
+		util.remove(data.collapsibleGroup)
+		self.m_componentPropertyGroups[uuid] = nil
+	end
+	self.m_activeControls[uuid] = nil
+end
+function gui.PFMActorEditor:RegisterActiveControl(uid, path, data)
+	self.m_activeControls[uid] = self.m_activeControls[uid] or {}
+	self.m_activeControls[uid][path] = data
+end
+function gui.PFMActorEditor:UnregisterActiveControl(uid, path)
+	local t = self.m_activeControls[uid]
+	if t == nil then
+		return
+	end
+	t[path] = nil
+	if table.is_empty(t) then
+		self.m_activeControls[uid] = nil
+	end
 end
 function gui.PFMActorEditor:GetActorEntry(uuid)
 	return self.m_actorUniqueIdToTreeElement[tostring(uuid)]
@@ -2214,7 +2155,7 @@ function gui.PFMActorEditor:UpdateConstraintPropertyIcons()
 						icon = icon,
 						actorUuid = drivenData.actorUuid,
 						componentType = componentType,
-						property = drivenData.propertName,
+						property = drivenData.propertyName,
 					})
 					table.insert(tIcons, {
 						icon = icon,
@@ -2647,7 +2588,7 @@ pfm.populate_actor_component_context_menu = function(pContext, actor, t, localeI
 			if localeId ~= nil then
 				childLocaleId = localeId .. "_" .. childLocaleId
 			end
-			local res, displayName = locale.get_text("c_category_" .. childLocaleId, true)
+			local res, displayName = locale.get_text("c_category_" .. childLocaleId, nil, true)
 			if res == false then
 				displayName = name
 			else
@@ -2946,10 +2887,6 @@ pfm.populate_actor_context_menu = function(pContext, actors, hitMaterial)
 				local filmmaker = pfm.get_project_manager()
 				local filmClip = filmmaker:GetActiveFilmClip()
 				if filmClip == nil then
-					return
-				end
-				local actor = filmClip:FindActorByUniqueId(uniqueId)
-				if actor == nil then
 					return
 				end
 				local pm = pfm.get_project_manager()
