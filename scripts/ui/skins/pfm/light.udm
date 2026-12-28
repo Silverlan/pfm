@@ -1106,7 +1106,6 @@
 
 	// Text-entry
 	".text-entry" {
-		height: "$CONTROL_HEIGHT"
 		background: {
 			color: "$COLOR_BG_INSET"
 			borderThickness: 1
@@ -1119,6 +1118,7 @@
 			easing: "$EASING_STANDARD"
 		}
 	}
+	".text-entry--single-line" { height: "$CONTROL_HEIGHT" }
 	".text-entry__content-area" {
 		width: "100%"
 		height: "100%"

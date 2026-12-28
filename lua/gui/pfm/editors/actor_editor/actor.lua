@@ -324,8 +324,10 @@ function gui.PFMActorEditor:ClearActor(uniqueId, updateUi)
 
 	local itemActor, parent = self.m_tree:GetRoot():GetItemByIdentifier(uniqueId, true)
 	if itemActor ~= nil then
+		self.m_treeElementToActorData[itemActor] = nil
 		parent:RemoveItem(itemActor, updateUi)
 	end
+	self.m_actorUniqueIdToTreeElement[tostring(uniqueId)] = nil
 	self:RemoveActorPropertyGroups(uniqueId)
 
 	local ent = ents.find_by_uuid(uniqueId)

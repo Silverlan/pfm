@@ -216,6 +216,10 @@ function gui.PFMTreeViewElement:OnInitialize()
 	self:SetMouseInputEnabled(true)
 	self:SetAutoSizeToContents(true) -- false, true)
 	self:SetSelected(false)
+
+	self:AddCallback("OnRemove", function()
+		self.m_removing = true
+	end)
 end
 function gui.PFMTreeViewElement:UpdateHoverStyle()
 	--[[local visible = self.m_cursorHover or self:IsSelected()
@@ -378,23 +382,21 @@ function gui.PFMTreeViewElement:IsRoot()
 	return self:GetParentItem() == nil
 end
 function gui.PFMTreeViewElement:RemoveItem(item, updateUi)
-	if updateUi == nil then
-		updateUi = true
-	end
 	if util.is_valid(item) == false then
 		return false
 	end
-	self:DetachItem(item)
 	util.remove(item)
-	self:UpdateUi()
 	return true
 end
 function gui.PFMTreeViewElement:UpdateUi()
-	self.m_childHBox:Update()
-	self.m_vBoxChildren:Update()
-
+	if util.is_valid(self.m_vBoxChildren) then
+		self.m_vBoxChildren:Update()
+	end
+	if util.is_valid(self.m_childHBox) then
+		self.m_childHBox:Update()
+	end
 	self:ScheduleUpdate()
-	self.m_treeView:GetRoot():ScheduleUpdate()
+	self:FullUpdate()
 end
 function gui.PFMTreeViewElement:GetIcons()
 	return self.m_icons
@@ -443,7 +445,7 @@ function gui.PFMTreeViewElement:InitializeChildBox()
 		:SetName("child contents box with prefix")
 	-- self.m_childHBox:SetAutoFillContentsToWidth(true)
 
-	self.m_childPrefix = gui.create("WIBase", self.m_childHBox, 0, 0, 18, self.m_childHBox:GetHeight())
+	self.m_childPrefix = gui.create("WIBase", self.m_childHBox, 0, 0, 18, 0)
 	self.m_childPrefix:SetName("child prefix rect")
 
 	self.m_vLine = gui.create("WIRect", self.m_childPrefix, 0, 0, 1, 1)
@@ -453,10 +455,22 @@ function gui.PFMTreeViewElement:InitializeChildBox()
 
 	self.m_vBoxChildren = gui.create_vbox(self.m_childHBox)
 		:SetName("child contents box")
-	-- self.m_vBoxChildren:SetAutoFillContentsToWidth(true)
+
+	self.m_vBoxChildren:AddCallback("OnSizeChanged", function()
+		self:SyncChildPrefixHeight()
+	end)
 
 	if self:IsCollapsed() then
 		self.m_childHBox:SetVisible(false)
+	end
+end
+function gui.PFMTreeViewElement:SyncChildPrefixHeight()
+	if util.is_valid(self.m_childPrefix) == false or util.is_valid(self.m_vBoxChildren) == false then
+		return
+	end
+	local h = self.m_vBoxChildren:GetHeight()
+	if self.m_childPrefix:GetHeight() ~= h then
+		self.m_childPrefix:SetHeight(h)
 	end
 end
 function gui.PFMTreeViewElement:GetChildContentsBox()
@@ -477,15 +491,18 @@ function gui.PFMTreeViewElement:OnUpdate()
 	if util.is_valid(self.m_vLine) == false then
 		return
 	end
-	if self:IsRoot() then
-		if util.is_valid(self.m_header) then
-			self.m_header:SetVisible(false)
-		end
+	if self:IsRoot() and util.is_valid(self.m_header) then
+		self.m_header:SetVisible(false)
 	end
+	self:PruneItems()
+
 	local lastItem = self.m_items[#self.m_items]
 	if util.is_valid(lastItem) then
 		local y = lastItem:GetY() + lastItem:GetHeader():GetCenterY()
+		self.m_vLine:SetVisible(true)
 		self.m_vLine:ApplyHeight(y + 1)
+	else
+		self.m_vLine:SetVisible(false) -- no children left
 	end
 
 	for _, els in ipairs(self.m_itemElements) do
@@ -508,7 +525,7 @@ function gui.PFMTreeViewElement:OnUpdate()
 		end
 	end
 
-	self:UpdateChildBoxBounds()
+	self:SyncChildPrefixHeight()
 	self.m_skipSizeUpdateSchedule = true
 	self:SizeToContents(true, true, gui.CHANGE_SOURCE_LAYOUT)
 	self.m_skipSizeUpdateSchedule = nil
@@ -533,7 +550,6 @@ function gui.PFMTreeViewElement:InitializeExpandIcon(item)
 		if util.is_valid(item.m_childHBox) then
 			item.m_childHBox:SetVisible(true)
 		end
-		itemParent:UpdateChildBoxBounds()
 		item:GetTreeView():SetContentsWidthDirty()
 		item.m_collapsed = false
 		item:CallCallbacks("OnExpand")
@@ -572,20 +588,6 @@ function gui.PFMTreeViewElement:InitializeExpandIcon(item)
 		expandIcon:Expand()
 	end
 	return item.m_expandIcon
-end
-function gui.PFMTreeViewElement:UpdateChildBoxBounds()
-	local y = 0
-	for _, els in ipairs(self:GetItems()) do
-		if els:IsValid() and els:IsVisible() then
-			y = math.max(y, els:GetBottom())
-		end
-	end
-	self.m_childPrefix:SetHeight(y)
-
-	local parent = self:GetParentItem()
-	if util.is_valid(parent) then
-		parent:UpdateChildBoxBounds()
-	end
 end
 function gui.PFMTreeViewElement:GetParentItem()
 	return self.m_parent
@@ -638,6 +640,9 @@ function gui.PFMTreeViewElement:Collapse()
 	end
 end
 function gui.PFMTreeViewElement:FullUpdate()
+	if util.is_valid(self.m_treeView) == false then
+		return
+	end
 	self.m_treeView:GetRoot():ScheduleUpdate()
 	local parent = self:GetParentItem()
 	if parent ~= nil then
@@ -670,11 +675,18 @@ end
 function gui.PFMTreeViewElement:Clear()
 	for _, item in ipairs(self.m_items) do
 		if item:IsValid() then
+			util.remove(item.m_cbRemoved)
 			item:Remove()
 		end
 	end
 	self.m_items = {}
 	self.m_itemElements = {}
+	self.m_identifierToItem = {}
+	if util.is_valid(self.m_treeView) then
+		self.m_treeView:SetContentsWidthDirty()
+	end
+	self:ScheduleUpdate()
+	self:FullUpdate()
 end
 function gui.PFMTreeViewElement:GetTextElement()
 	return self.m_text
@@ -781,6 +793,42 @@ end
 function gui.PFMTreeViewElement:GetIdentifier()
 	return self.m_identifier
 end
+function gui.PFMTreeViewElement:PruneItems(removedItem)
+	local function dead(el)
+		return el == removedItem or el:IsValid() == false
+	end
+	for i = #self.m_items, 1, -1 do
+		if dead(self.m_items[i]) then
+			table.remove(self.m_items, i)
+		end
+	end
+	for i = #self.m_itemElements, 1, -1 do
+		local els = self.m_itemElements[i]
+		if dead(els[1]) then
+			util.remove(els[2])
+			table.remove(self.m_itemElements, i)
+		end
+	end
+	self.m_identifierToItem = {}
+	for _, item in ipairs(self.m_items) do
+		local id = item:GetIdentifier()
+		if id ~= nil then
+			self.m_identifierToItem[id] = item
+		end
+	end
+end
+
+function gui.PFMTreeViewElement:OnItemRemoved(item)
+	if self.m_removing then
+		return
+	end
+	self:PruneItems(item)
+	if util.is_valid(self.m_treeView) then
+		self.m_treeView:SetContentsWidthDirty()
+	end
+	self:ScheduleUpdate()
+	self:FullUpdate()
+end
 function gui.PFMTreeViewElement:DetachItem(item, updateUi)
 	if updateUi == nil then
 		updateUi = true
@@ -788,6 +836,9 @@ function gui.PFMTreeViewElement:DetachItem(item, updateUi)
 	if util.is_valid(item.m_treeView) == false then
 		return
 	end
+
+	util.remove(item.m_cbRemoved)
+	item.m_cbRemoved = nil
 
 	local identifier = item:GetIdentifier()
 	if util.is_valid(item.m_parent) then
@@ -870,6 +921,12 @@ function gui.PFMTreeViewElement:AttachItem(item, insertIndex)
 	if util.is_valid(item.m_expandIcon) then
 		item.m_expandIcon:SetParent(self.m_childPrefix)
 	end
+
+	item.m_cbRemoved = item:AddCallback("OnRemove", function()
+		if self:IsValid() then
+			self:OnItemRemoved(item)
+		end
+	end)
 
 	self:GetTreeView():SetContentsWidthDirty()
 	self:ScheduleUpdate()
