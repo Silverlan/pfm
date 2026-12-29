@@ -87,6 +87,10 @@
 			COLOR_FOLDER: "#d4a017"
 
 			COLOR_VIEWPORT_BG: "#000000"
+
+			TUTORIAL_ACCENT:       "#ffb000"
+			TUTORIAL_ACCENT_HOVER: "#ffc23d"
+			TUTORIAL_CASING:       "#1b1f24"
 		}
 		materials: {
 			"BUTTON" {
@@ -1522,8 +1526,8 @@
 		flex: 1
 	}
 
-	// Tutorial Slide
-	".tutorial-slide__progress-bar" {
+	// Tutorial
+	/*".tutorial-slide__progress-bar" {
 		background {
 			color: "$COLOR_BG_INSET"
 			alpha: 0
@@ -1534,10 +1538,87 @@
 			color: "#00ff00"
 			alpha: 255
 		}
+	}*/
+	".connector-line" { color: "$TUTORIAL_ACCENT" }
+	".connector-casing" { color: "$TUTORIAL_CASING" }
+	".connector-dot" {
+		material: "gui/pfm/circle_filled"
+		width: 14
+		height: "auto"
 	}
-	".connector-line" {
-		color: "$COLOR_BORDER_SUBTLE"
+
+	".tutorial-card" {
+		background: {
+			color: "$COLOR_BG_PANEL"
+			borderThickness: 1
+			borderColor: "$COLOR_BORDER"
+			cornerRadii: [8, 8, 8, 8]
+		}
 	}
+	".tutorial-card .info-box" {
+		background: {
+			color: "$COLOR_BG_PANEL"
+			alpha: 0
+		}
+		paddingY: 12
+		paddingLeft: 12
+		paddingRight: 12
+	}
+	".tutorial-card__content-area" {}
+	".tutorial-card .info-box::left-bar" { visible: false }
+	".tutorial-card__footer" {
+		width: "100%"
+		padding: 10
+		spacing: 8
+		alignItems: "center"
+	}
+	".tutorial-card__spacer" {
+		flex: 1
+		height: 1
+	}
+	".tutorial-card__quiet" {
+		background: {
+			color: "$COLOR_BG_PANEL"
+			alpha: 0
+		}
+	}
+	".tutorial-card__quiet:hover" {
+		background: {
+			color: "$COLOR_HOVER"
+			alpha: 255
+		}
+	}
+	".tutorial-card__primary" { backgroundColor: "$TUTORIAL_ACCENT" }
+	".tutorial-card__primary:hover" { backgroundColor: "$TUTORIAL_ACCENT_HOVER" }
+	".tutorial-card__primary:disabled" { backgroundColor: "$COLOR_DISABLED_BG" }
+
+	".tutorial-slide__progress-bar" {
+		height: 3
+		background: {
+			color: "$COLOR_BORDER_SUBTLE"
+			alpha: 255
+		}
+	}
+	".tutorial-slide__progress-bar .progress-bar__fill" {
+		background: {
+			color: "$TUTORIAL_ACCENT"
+			alpha: 255
+		}
+	}
+
+	".selection-outline--major"  {
+		color: "$TUTORIAL_ACCENT"
+		alpha: 255
+	}
+	".selection-outline--medium" {
+		color: "$TUTORIAL_ACCENT"
+		alpha: 160
+	}
+	".selection-outline--minor" {
+		color: "#ffffff"
+		alpha: 120
+	}
+	".selection-outline--clear" { alpha: 0 }
 
 	// Time Selection
 	".time-selection" {
@@ -1808,9 +1889,9 @@
 
 	// Misc
 	".modal-overlay" {
-		"background": {
+		background: {
 			color: "$COLOR_BG_SCRIM"
-			alpha: "$ALPHA_SCRIM"
+			alpha: 150
 		}
 	}
 	".button-group" {

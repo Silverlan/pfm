@@ -1,29 +1,37 @@
 -- SPDX-FileCopyrightText: (c) 2023 Silverlan <opensource@pragma-engine.com>
 -- SPDX-License-Identifier: MIT
 
+local LINE_WIDTH, CASING_WIDTH, DOT_SIZE = 2, 2, 10
+
 local Element = util.register_class("gui.ElementConnectorLine", gui.Base)
 function Element:OnInitialize()
 	gui.Base.OnInitialize(self)
 
-	local l0 = gui.create("WILine", self)
-	local l1 = gui.create("WILine", self)
-	local l2 = gui.create("WILine", self)
-	local l3 = gui.create("WILine", self)
-	local l4 = gui.create("WILine", self)
-	self.m_lines = { l0, l1, l2, l3, l4 }
-	for _, l in ipairs(self.m_lines) do
-		l:SetLineWidth(2)
-		l:AddStyleClass("connector-line")
+	local function createParts(class)
+		local parts = { segments = {} }
+		for i = 1, 3 do
+			parts.segments[i] = gui.create("WIRect", self)
+				:AddStyleClass(class)
+		end
+		parts.dot = gui.create("WITexturedRect", self)
+			:AddStyleClass("connector-dot")
+			:AddStyleClass(class)
+		return parts
 	end
 
+	self.m_casing = createParts("connector-casing")
+	self.m_line = createParts("connector-line")
+
 	self.m_lineTunnel = gui.create("WIRect", self)
+		:AddStyleClass("connector-line")
 	self.m_lineTunnel:SetVisible(false)
 
 	self.m_elCallbacks = {}
 	self:SetThinkingEnabled(true)
 	self:SetPointToVisibleBounds(true)
-	self:SetArrowScale(1)
+	self:SetSkinCallbacksEnabled(true)
 end
+function Element:OnSkinApplied() self:Update() end
 function Element:Setup(src, tgt)
 	util.remove(self.m_elCallbacks)
 	self.m_elSrc = src
@@ -147,72 +155,30 @@ function Element:OnUpdate()
 		endPoint.y = math.min(endPoint.y, pm:GetBottom())
 	end
 
-	for _, l in ipairs(self.m_lines) do
-		if l:IsValid() then
-			l:SetVisible(not hide)
-		end
-	end
-
 	local posParent = self:GetParent():GetAbsolutePos()
-	local function toRelPos(pos)
-		pos.x = pos.x - posParent.x
-		pos.y = pos.y - posParent.y
-		return pos
-	end
-
+	local function toRel(x, y) return Vector2(x - posParent.x, y - posParent.y) end
 	local mid = (startPoint + endPoint) * 0.5
-	self.m_lines[1]:SetStartPos(toRelPos(Vector2(startPoint.x, startPoint.y)))
-	if horizontal then
-		self.m_lines[1]:SetEndPos(toRelPos(Vector2(mid.x, startPoint.y)))
-	else
-		self.m_lines[1]:SetEndPos(toRelPos(Vector2(startPoint.x, mid.y)))
+	local points = {
+		toRel(startPoint.x, startPoint.y),
+		horizontal and toRel(mid.x, startPoint.y) or toRel(startPoint.x, mid.y),
+		horizontal and toRel(mid.x, endPoint.y) or toRel(endPoint.x, mid.y),
+		toRel(endPoint.x, endPoint.y),
+	}
+	local tip = invArrow and points[1] or points[4]
+
+	local function place(parts, width, dotSize)
+		for i, el in ipairs(parts.segments) do
+			local a, b = points[i], points[i + 1]
+			el:ApplyPos(math.min(a.x, b.x) - width / 2, math.min(a.y, b.y) - width / 2)
+			el:ApplySize(math.abs(b.x - a.x) + width, math.abs(b.y - a.y) + width)
+			el:SetVisible(not hide)
+		end
+		parts.dot:ApplyPos(tip.x - dotSize / 2, tip.y - dotSize / 2)
+		parts.dot:ApplySize(dotSize, dotSize)
+		parts.dot:SetVisible(not hide)
 	end
-	self.m_lines[1]:SizeToContents()
-
-	self.m_lines[2]:SetStartPos(self.m_lines[1]:GetEndPos())
-	if horizontal then
-		self.m_lines[2]:SetEndPos(toRelPos(Vector2(mid.x, endPoint.y)))
-	else
-		self.m_lines[2]:SetEndPos(toRelPos(Vector2(endPoint.x, mid.y)))
-	end
-	self.m_lines[2]:SizeToContents()
-
-	self.m_lines[3]:SetStartPos(self.m_lines[2]:GetEndPos())
-	self.m_lines[3]:SetEndPos(toRelPos(Vector2(endPoint.x, endPoint.y)))
-	self.m_lines[3]:SizeToContents()
-
-	local arrowScale = self.m_arrowScale
-	if horizontal then
-		local arrowPoint = invArrow and startPoint or endPoint
-		local sign = invArrow and -1 or 1
-		self.m_lines[4]:SetStartPos(toRelPos(Vector2(arrowPoint.x, arrowPoint.y)))
-		self.m_lines[4]:SetEndPos(
-			toRelPos(Vector2(arrowPoint.x + 20 * sign * arrowScale, arrowPoint.y + 10 * arrowScale))
-		)
-		self.m_lines[4]:SizeToContents()
-
-		self.m_lines[5]:SetStartPos(toRelPos(Vector2(arrowPoint.x, arrowPoint.y)))
-		self.m_lines[5]:SetEndPos(
-			toRelPos(Vector2(arrowPoint.x + 20 * sign * arrowScale, arrowPoint.y - 10 * arrowScale))
-		)
-		self.m_lines[5]:SizeToContents()
-	else
-		local arrowPoint = invArrow and startPoint or endPoint
-		local sign = invArrow and -1 or 1
-		self.m_lines[4]:SetStartPos(toRelPos(Vector2(arrowPoint.x, arrowPoint.y)))
-		self.m_lines[4]:SetEndPos(
-			toRelPos(Vector2(arrowPoint.x - 10 * arrowScale, arrowPoint.y - 20 * sign * arrowScale))
-		)
-		self.m_lines[4]:SizeToContents()
-
-		self.m_lines[5]:SetStartPos(toRelPos(Vector2(arrowPoint.x, arrowPoint.y)))
-		self.m_lines[5]:SetEndPos(
-			toRelPos(Vector2(arrowPoint.x + 10 * arrowScale, arrowPoint.y - 20 * sign * arrowScale))
-		)
-		self.m_lines[5]:SizeToContents()
-	end
-
-	local sz = self.m_elTgt:GetSize()
+	place(self.m_casing, LINE_WIDTH + CASING_WIDTH * 2, DOT_SIZE + CASING_WIDTH * 2)
+	place(self.m_line, LINE_WIDTH, DOT_SIZE)
 	local showTunnel = (hwTgt == 0 or hhTgt == 0)
 	self.m_lineTunnel:SetVisible(showTunnel)
 	if showTunnel then

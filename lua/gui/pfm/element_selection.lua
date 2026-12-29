@@ -8,6 +8,14 @@ Element.OUTLINE_TYPE_MAJOR = 0
 Element.OUTLINE_TYPE_MINOR = 1
 Element.OUTLINE_TYPE_MEDIUM = 2
 Element.OUTLINE_TYPE_CLEAR = 3
+
+local OUTLINE_CLASSES = {
+	[Element.OUTLINE_TYPE_MAJOR] = "selection-outline--major",
+	[Element.OUTLINE_TYPE_MEDIUM] = "selection-outline--medium",
+	[Element.OUTLINE_TYPE_MINOR] = "selection-outline--minor",
+	[Element.OUTLINE_TYPE_CLEAR] = "selection-outline--clear",
+}
+
 function Element:OnInitialize()
 	gui.Base.OnInitialize(self)
 
@@ -37,16 +45,12 @@ function Element:SetFilledIn(filledInColor)
 	end
 end
 function Element:SetOutlineType(type)
-	if type == Element.OUTLINE_TYPE_MINOR then
-		self.m_elOutline:SetOutlineWidth(1)
-		self.m_elOutline:SetColor(pfm.get_color_scheme_color("grey"))
-	elseif type == Element.OUTLINE_TYPE_MEDIUM then
-		self.m_elOutline:SetColor(pfm.get_color_scheme_color("orange"))
-	elseif type == Element.OUTLINE_TYPE_MAJOR then
-		self.m_elOutline:SetColor(pfm.get_color_scheme_color("red"))
-	elseif type == Element.OUTLINE_TYPE_CLEAR then
-		self.m_elOutline:SetColor(Color.Clear)
+	for _, class in pairs(OUTLINE_CLASSES) do
+		self.m_elOutline:RemoveStyleClass(class)
 	end
+	self.m_elOutline:AddStyleClass(OUTLINE_CLASSES[type])
+	self.m_elOutline:SetOutlineWidth(type == Element.OUTLINE_TYPE_MINOR and 1 or 2)
+	self.m_elOutline:RefreshSkin()
 end
 function Element:OnRemove()
 	util.remove(self.m_elCallbacks)
@@ -170,10 +174,9 @@ function Element:OnInitialize()
 	self:ApplySize(64, 64)
 
 	local elOutline = gui.create("WIOutlinedRect", self)
-	elOutline:SetColor(pfm.get_color_scheme_color("blue"))
-	elOutline:SetOutlineWidth(1)
 	elOutline:SetVisible(false)
 	self.m_elOutline = elOutline
+	self:SetOutlineType(Element.OUTLINE_TYPE_MAJOR)
 
 	self.m_elCallbacks = {}
 

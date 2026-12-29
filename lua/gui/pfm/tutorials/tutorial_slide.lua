@@ -6,6 +6,58 @@ include("modal_overlay.lua")
 include("/gui/pfm/element_selection.lua")
 
 local Element = util.register_class("gui.TutorialSlide", gui.Base)
+
+local MARGIN, GAP, MIN_GAP = 20, 48, 12
+
+local function union(a, b)
+	if a == nil or b == nil then
+		return a or b
+	end
+	return {
+		x0 = math.min(a.x0, b.x0),
+		y0 = math.min(a.y0, b.y0),
+
+		x1 = math.max(a.x1, b.x1),
+		y1 = math.max(a.y1, b.y1),
+	}
+end
+
+-- Find space next to rect r
+local function find_beside(r, w, h, sw, sh)
+	local right, left = sw - MARGIN - r.x1 - w, r.x0 - MARGIN - w
+	local below, above = sh - MARGIN - r.y1 - h, r.y0 - MARGIN - h
+	local best = math.max(right, left, below, above)
+	if best < MIN_GAP then
+		return
+	end
+	local gap = math.min(GAP, best)
+	local cx = math.clamp((r.x0 + r.x1 - w) / 2, MARGIN, sw - w - MARGIN)
+	local cy = math.clamp((r.y0 + r.y1 - h) / 2, MARGIN, sh - h - MARGIN)
+	if best == right then
+		return r.x1 + gap, cy
+	elseif best == left then
+		return r.x0 - gap - w, cy
+	elseif best == below then
+		return cx, r.y1 + gap
+	end
+	return cx, r.y0 - gap - h
+end
+
+-- fallback: try to find a corner that covers the least of rect r
+local function find_corner(r, w, h, sw, sh)
+	local bestX, bestY, bestArea
+	for _, x in ipairs({ sw - w - MARGIN, MARGIN }) do
+		for _, y in ipairs({ sh - h - MARGIN, MARGIN }) do
+			local area = math.max(math.min(x + w, r.x1) - math.max(x, r.x0), 0)
+				* math.max(math.min(y + h, r.y1) - math.max(y, r.y0), 0)
+			if bestArea == nil or area < bestArea then
+				bestX, bestY, bestArea = x, y, area
+			end
+		end
+	end
+	return bestX, bestY
+end
+
 function Element:OnInitialize()
 	gui.Base.OnInitialize(self)
 
@@ -96,7 +148,60 @@ function Element:OnThink()
 		-- We'll delay the update by one tick to make sure UI element initialization is complete
 		self.m_shouldUpdate = true
 	end
+	self:UpdateMessageBoxPosition()
 	self:UpdateConnectorLine()
+end
+function Element:GetVisibleRect(el)
+	if util.is_valid(el) == false or util.is_same_object(el, self) or el:IsHidden() then
+		return
+	end
+	local pos, size = el:GetAbsoluteVisibleBounds()
+	if size.x <= 0 or size.y <= 0 then
+		return
+	end
+	local origin = self:GetAbsolutePos()
+	local x, y = pos.x - origin.x, pos.y - origin.y
+	return { x0 = x, y0 = y, x1 = x + size.x, y1 = y + size.y }
+end
+
+function Element:UpdateMessageBoxPosition()
+	local el = self.m_messageBox
+	if util.is_valid(el) == false or self.m_messageBoxDragged then
+		return
+	end
+
+	local primary = self:GetVisibleRect(self:FindConnectorLineTarget())
+	local all = union(primary, self:GetVisibleRect(self.m_focusElement))
+	for _, outline in ipairs(self.m_highlights) do
+		all = union(all, self:GetVisibleRect(outline))
+	end
+	for _, data in ipairs(self.m_namedHighlights) do
+		all = union(all, self:GetVisibleRect(data.elOutline))
+	end
+
+	local w, h = el:GetWidth(), el:GetHeight()
+	local sw, sh = self:GetWidth(), self:GetHeight()
+	local x, y
+	if all ~= nil then
+		self.m_hadPlacementTarget = true
+		-- Try to keep all target elements clear (or at least the primary one)
+		x, y = find_beside(all, w, h, sw, sh)
+		if x == nil and primary ~= nil then
+			x, y = find_beside(primary, w, h, sw, sh)
+		end
+		if x == nil then
+			x, y = find_corner(primary or all, w, h, sw, sh)
+		end
+	elseif self.m_hadPlacementTarget then
+		return
+	else
+		x, y = (sw - w) / 2, (sh - h) / 2
+	end
+
+	x, y = math.floor(x), math.floor(y)
+	if el:GetX() ~= x or el:GetY() ~= y then
+		el:SetPos(x, y)
+	end
 end
 function Element:OnRemove()
 	if self.m_sound ~= nil then
@@ -474,6 +579,7 @@ function Element:AddMessageBox(msg, audioFile)
 	local overlay = gui.create("modal_overlay", self, 0, 0, self:GetWidth(), self:GetHeight(), 0, 0, 1, 1)
 
 	local el = gui.create("WITransformable", self)
+	el:AddStyleClass("tutorial-card")
 	el:SetDraggable(true)
 	el:SetResizable(false)
 	el:SetSize(400, 128)
@@ -484,14 +590,20 @@ function Element:AddMessageBox(msg, audioFile)
 	el:SetCursor(gui.CURSOR_SHAPE_CROSSHAIR)
 	self.m_messageBox = el
 
+	self.m_messageBoxDragged = false
+	self.m_hadPlacementTarget = false
+	el:AddCallback("OnDragStart", function()
+		self.m_messageBoxDragged = true -- user position has priority
+	end)
+
 	local vbox = gui.create_vbox(el)
+		:AddStyleClass("tutorial-card__content-area")
 
 	local msgText = msg
 	if util.get_type_name(msgText) == "LocStr" then
 		msgText = msgText:GetText()
 	end
 	local elBox = gui.create_info_box(vbox, msgText)
-	elBox:SetAlpha(220)
 	elBox:SetWidth(el:GetWidth())
 	elBox:SetShowCloseButton(false)
 	--elBox:SetSize(el:GetSize())
@@ -540,6 +652,15 @@ function Element:AddMessageBox(msg, audioFile)
 	self.m_slideProgress = slideProgress
 
 	local buttonContainer = gui.create_hbox(vbox)
+		:AddStyleClass("tutorial-card__footer")
+
+	self.m_buttonEnd = self:CreateButton(buttonContainer, locale.get_text("pfm_end_tutorial"), function()
+		self.m_tutorial:EndTutorial()
+	end)
+	self.m_buttonEnd:AddStyleClass("tutorial-card__quiet")
+
+	gui.create("WIBase", buttonContainer):AddStyleClass("tutorial-card__spacer")
+
 	self.m_buttonPrev = self:CreateButton(
 		buttonContainer,
 		locale.get_text("pfm_go_back") .. " (" .. pfm.get_key_binding("pfm_tutorial_back") .. ")",
@@ -547,6 +668,7 @@ function Element:AddMessageBox(msg, audioFile)
 			self.m_tutorial:PreviousSlide()
 		end
 	)
+
 	self.m_buttonNext = self:CreateButton(
 		buttonContainer,
 		locale.get_text("pfm_continue") .. " (" .. pfm.get_key_binding("pfm_tutorial_next") .. ")",
@@ -554,12 +676,9 @@ function Element:AddMessageBox(msg, audioFile)
 			self.m_tutorial:NextSlide()
 		end
 	)
+	self.m_buttonNext:AddStyleClass("tutorial-card__primary")
 	-- self.m_buttonNext:SetEnabledStyleClass("tutorial_button_enabled")
 	-- self.m_buttonNext:SetDisabledStyleClass("tutorial_button_disabled")
-	self.m_buttonEnd = self:CreateButton(buttonContainer, locale.get_text("pfm_end_tutorial"), function()
-		self.m_tutorial:EndTutorial()
-	end)
-	self.m_buttonEnd:SetX(elBox:GetWidth() - self.m_buttonEnd:GetWidth())
 
 	local hasAudio = self.m_tutorial:IsAudioEnabled()
 		and (audioFile ~= nil and asset.exists(audioFile, asset.TYPE_AUDIO))
@@ -577,55 +696,9 @@ function Element:AddMessageBox(msg, audioFile)
 	el:SetSize(vbox:GetSize())
 
 	if elTgt ~= self then
-		local posAbs = elTgt:GetAbsolutePos()
-		local posAbsEnd = posAbs + elTgt:GetSize()
-		local spaceLeft = posAbs.x
-		local spaceRight = self:GetWidth() - posAbsEnd.x
-		local spaceUp = posAbs.y
-		local spaceDown = self:GetHeight() - posAbsEnd.y
-
-		local w = elBox:GetWidth()
-		local h = elBox:GetHeight()
-
-		local max = math.max(spaceLeft - w, spaceRight - w, spaceUp - h, spaceDown - h)
-		local hw = el:GetHalfWidth()
-		local hh = el:GetHalfHeight()
-		local offset = 0.333
-		local oneMinusOffset = 1.0 - offset
-		if spaceLeft - w >= max then
-			el:SetPos(spaceLeft * oneMinusOffset - hw, self:GetHeight() * offset - hh)
-		elseif spaceRight - w >= max then
-			el:SetPos(posAbsEnd.x + spaceRight * oneMinusOffset - hw, self:GetHeight() * offset - hh)
-		elseif spaceUp - h >= max then
-			el:SetPos(self:GetWidth() * offset - hw, spaceUp * oneMinusOffset - hh)
-		elseif spaceDown - h >= max then
-			el:SetPos(self:GetWidth() * offset - hw, posAbsEnd.y + spaceDown * oneMinusOffset - hh)
-		end
-
-		-- If element is out of bounds, re-adjust its position
-		local margin = 20
-		if el:GetX() <= margin then
-			el:SetX(margin)
-		elseif el:GetRight() >= self:GetWidth() - margin then
-			el:SetX(self:GetWidth() - el:GetWidth() - 20)
-		end
-		if el:GetY() <= margin then
-			el:SetY(margin)
-		elseif el:GetBottom() >= self:GetHeight() - margin then
-			el:SetY(self:GetHeight() - el:GetHeight() - 20)
-		end
-
-		--[[if
-			(el:GetRight() > posAbs.x and el:GetX() < posAbsEnd.x)
-			and (el:GetBottom() > posAbs.y and el:GetY() < posAbsEnd.y)
-		then
-			el:SetPos(posAbs.x + elTgt:GetHalfWidth() - hw, posAbs.y + elTgt:GetHalfHeight() - hh)
-		end]]
-
 		overlay:SetTarget(elFocus)
-	else
-		el:CenterToParent()
 	end
+	self:UpdateMessageBoxPosition()
 	overlay:ScheduleUpdate()
 
 	if hasAudio then
