@@ -18,10 +18,10 @@ function gui.FileEntry:OnInitialize()
 	end)
 	self.m_textEntry = textEntry
 
-	local browseButton = gui.create("WIButton", self.m_contents)
+	local browseButton = gui.create("pfm_button", self.m_contents)
 		:SetName("browse_button")
 		:AddStyleClass("file-entry__browse-button")
-		:SetText("...")
+	browseButton:SetText("...")
 	browseButton:AddCallback("OnPressed", function()
 		if self.m_fBrowseHandler ~= nil then
 			self.m_fBrowseHandler(function(result)

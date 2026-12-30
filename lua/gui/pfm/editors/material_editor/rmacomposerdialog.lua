@@ -168,7 +168,7 @@ function gui.RMAComposerDialog:OnInitialize()
 
 	gui.create("WIBase", contents, 0, 0, 1, 20) -- Spacing
 
-	local pButtonOpen = gui.create("WIButton", self)
+	local pButtonOpen = gui.create("pfm_button", self)
 	pButtonOpen:SetWidth(140)
 	pButtonOpen:SetPos(self:GetWidth() - pButtonOpen:GetWidth() - 20, self:GetHeight() - pButtonOpen:GetHeight() - 20)
 	pButtonOpen:SetAnchor(1, 1, 1, 1)
@@ -181,7 +181,7 @@ function gui.RMAComposerDialog:OnInitialize()
 		gui.close_dialog()
 	end)
 
-	local pButtonCancel = gui.create("WIButton", self)
+	local pButtonCancel = gui.create("pfm_button", self)
 	pButtonCancel:SetPos(pButtonOpen:GetLeft() - pButtonCancel:GetWidth() - 10, pButtonOpen:GetTop())
 	pButtonCancel:SetAnchor(1, 1, 1, 1)
 	pButtonCancel:SetText(locale.get_text("cancel"))
