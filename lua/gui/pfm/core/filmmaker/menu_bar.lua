@@ -715,6 +715,16 @@ function Element:InitializeMenuBar()
 					)
 				end)
 			end
+			
+			pSubMenu:AddLine()
+			local pSubItem = pSubMenu:AddItem(gui.Loc("pfm_help_translate"), function(pItem)
+				if util.is_valid(self) == false then
+					return
+				end
+				self:OpenUrlInBrowser("https://translate.pragma-engine.com/projects/pragma/")
+			end)
+			pSubItem:SetName("help_translate")
+
 			pItem:SetTooltip(gui.Loc("pfm_menu_change_language"))
 			pSubMenu:ScheduleUpdate()
 

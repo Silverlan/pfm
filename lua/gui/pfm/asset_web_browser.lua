@@ -235,6 +235,7 @@ function Element:UpdateBookmarks()
 	end
 	addLink("bowlroll", "BowlRoll", "https://bowlroll.net/file/tag/MikuMikuDance")
 	addLink("rainwave", "Rainwave", "https://rainwave.cc/")
+	addLink("translate", gui.Loc("pfm_help_translate"), "https://translate.pragma-engine.com/projects/pragma/")
 	-- addLink("sfm_workshop","SFM Workshop","https://steamcommunity.com/workshop/browse/?appid=1840sour")
 	-- addLink("pragma_workshop","Pragma Workshop","https://steamcommunity.com/app/947100/workshop/")
 
