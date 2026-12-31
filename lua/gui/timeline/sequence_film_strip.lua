@@ -57,7 +57,8 @@ end
 function SequenceFilmStrip:OnSizeChanged(w, h)
 	if(util.is_valid(self.m_upperPerforations) == false) then return end
 	local w = self.m_upper:GetWidth()
-	w = w -math.floor(w %self.m_upper:GetHeight())
+	local hUpper = self.m_upper:GetHeight()
+	w = w -math.floor((hUpper > 0) and (w %hUpper) or 0)
 	self.m_upperPerforations:SetWidth(w)
 	self.m_lowerPerforations:SetWidth(w)
 end
